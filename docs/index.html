@@ -13,9 +13,14 @@
   <header>
     <h1>VC Deal Engine</h1>
     <p>When do deal terms actually matter to a VC? Play a negotiation move by move and see what each term is worth.</p>
+    <div class="tabs" role="tablist" aria-label="Mode">
+      <button type="button" role="tab" id="analysis-tab" aria-controls="analysis-panel" aria-selected="true">Analysis</button>
+      <button type="button" role="tab" id="practice-tab" aria-controls="practice-panel" aria-selected="false" tabindex="-1">Practice</button>
+    </div>
   </header>
 
   <main>
+    <div id="analysis-panel" role="tabpanel" aria-labelledby="analysis-tab">
     <section class="controls" aria-label="Settings">
       <fieldset>
         <legend>Exit scenario</legend>
@@ -89,6 +94,94 @@
         </div>
       </dl>
     </section>
+    </div>
+
+    <div id="practice-panel" role="tabpanel" aria-labelledby="practice-tab" hidden>
+      <div id="practice-panel-content">
+        <section class="setup" id="practice-setup" aria-labelledby="practice-setup-title">
+          <h2 id="practice-setup-title">Negotiate against a founder</h2>
+          <p>You are the VC investor. Start from the base deal and finish with the highest score you can. The founder is trying to lower it, and always gets the last move.</p>
+          <div class="controls">
+            <fieldset>
+              <legend>Total moves (both sides)</legend>
+              <div class="choices" id="practice-total"></div>
+            </fieldset>
+            <fieldset>
+              <legend>Exit odds</legend>
+              <div class="choices" id="practice-odds"></div>
+            </fieldset>
+            <fieldset>
+              <legend>Founder</legend>
+              <div class="choices" id="practice-founder"></div>
+            </fieldset>
+          </div>
+          <p class="hint" id="practice-note" aria-live="polite">Loading deal scores…</p>
+          <div class="buttons"><button type="button" class="primary" id="practice-start" disabled>Start game</button></div>
+        </section>
+
+        <div id="practice-game" hidden>
+          <dl class="status">
+            <div><dt>Founder</dt><dd id="practice-level"></dd></div>
+            <div><dt>Exit odds</dt><dd id="practice-odds-now"></dd></div>
+            <div><dt>Moves remaining</dt><dd id="practice-left"></dd></div>
+          </dl>
+
+          <div class="table">
+            <section class="evaluation" aria-label="Evaluation of the current deal">
+              <output id="practice-eval-number">0.00</output>
+              <div class="bar" id="practice-bar" aria-hidden="true">
+                <div class="bar-investor" id="practice-bar-investor"></div>
+                <div class="bar-middle"></div>
+              </div>
+            </section>
+
+            <section class="board-area" aria-labelledby="practice-turn">
+              <h2 id="practice-turn" tabindex="-1"></h2>
+              <p class="reply" id="practice-reply" aria-live="polite"></p>
+              <div class="board" id="practice-board"></div>
+              <p class="terms"><strong>Current deal:</strong> <span id="practice-terms"></span></p>
+              <p class="meaning" id="practice-meaning"></p>
+              <div class="buttons">
+                <button type="button" id="practice-accept">Accept deal</button>
+                <button type="button" id="practice-new">New setup</button>
+              </div>
+            </section>
+
+            <section class="analysis" aria-label="Hints, results and moves played">
+              <div class="summary" id="practice-summary" hidden>
+                <h2 id="practice-summary-title" tabindex="-1">How you did</h2>
+                <dl>
+                  <div><dt>Final deal</dt><dd id="practice-final-deal"></dd></div>
+                  <div><dt>Your final score</dt><dd id="practice-final-score"></dd></div>
+                  <div><dt>Biggest mistake</dt><dd id="practice-mistake"></dd></div>
+                  <div><dt>Value the founder gave up</dt><dd id="practice-gave-up"></dd></div>
+                  <div>
+                    <dt>Best line you could have played</dt>
+                    <dd><ol id="practice-best-line"></ol><span id="practice-best-score"></span></dd>
+                  </div>
+                </dl>
+                <div class="buttons">
+                  <button type="button" class="primary" id="practice-again">Play again</button>
+                  <button type="button" id="practice-tougher">Try a tougher founder</button>
+                  <button type="button" id="practice-open">Open in Analysis</button>
+                </div>
+              </div>
+
+              <div id="practice-coach">
+                <label class="switch"><input type="checkbox" id="practice-hints-on"> Show hints</label>
+                <div id="practice-hints-area" hidden>
+                  <ol class="moves" id="practice-hints"></ol>
+                  <p class="hint">Scores assume the founder plays its best reply every time.</p>
+                </div>
+              </div>
+
+              <h2>Moves played</h2>
+              <ol class="history" id="practice-history"></ol>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
   </main>
 </body>
 </html>

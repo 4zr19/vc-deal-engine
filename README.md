@@ -28,7 +28,7 @@ These are results from a simple model, not facts about the market. See [Limitati
 2. **Exit simulator** (`simulator.py`): creates 100,000 random exits for each of three scenarios.
 3. **Deal table** (`deal_table.py`): scores 125 combinations of price, preference and participation on the same exits.
 4. **Negotiation engine** (`engine.py`): a two-player game searched with minimax and alpha-beta pruning.
-5. **Website** (`docs/`): an interactive board that runs the same search in the browser.
+5. **Website** (`docs/`): runs the same search in the browser, with two tabs. **Analysis** is an interactive board for exploring moves, and **Practice** lets you negotiate as the investor against the engine.
 
 `memo_numbers.py` prints the results quoted above.
 
@@ -40,9 +40,23 @@ These are results from a simple model, not facts about the market. See [Limitati
 - A change must help the side making it.
 - The deal is signed when both sides accept in a row, or when no changes are left.
 
+### Practice tab
+
+You play the VC investor and the engine plays the founder. Choose 2, 4 or 6 total moves, the exit odds and a founder level. You move first from the base deal, and a summary at the end shows your score, your biggest mistake and the best line.
+
+The founder scores every legal reply over the moves remaining, then picks at random from those close enough to its best one:
+
+| Founder | Tolerance per turn |
+|---|---|
+| Flexible | $0.50M |
+| Firm | $0.20M |
+| Stubborn | $0, so it always plays its best reply |
+
+**These tolerances are game settings that we chose, not data about real founders.** You can change them in `docs/practice_config.js`. If you do, update the matching check in `test_practice.py` too.
+
 ## How to run it
 
-You need [Python](https://www.python.org/downloads/). It was built and tested with Python 3.14, and there are no packages to install. One set of tests also needs [Node.js](https://nodejs.org); it is skipped if Node.js is missing.
+You need [Python](https://www.python.org/downloads/). It was built and tested with Python 3.14, and there are no packages to install. The website and Practice tests also need [Node.js](https://nodejs.org); they are skipped if it is missing.
 
 ```
 python -m unittest -v      # run all the tests
@@ -77,6 +91,7 @@ python -m http.server 8000 --directory docs
 - A maximum exit of $5B, which is a 500x return on the base deal.
 - Exits are chosen so that the base deal reproduces the published returns.
 - The cut-offs for move labels on the website: $0.10M and $0.50M.
+- The founder tolerances in the Practice tab.
 
 The simulated results for the base deal are:
 
