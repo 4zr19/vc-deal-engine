@@ -8,11 +8,14 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="app.js"></script>
+  <script type="module" src="chart.js"></script>
 </head>
 <body>
   <header>
     <h1>VC Deal Engine</h1>
-    <p>When do deal terms actually matter to a VC? Play a negotiation move by move and see what each term is worth.</p>
+    <p class="question">When do deal terms actually matter to a VC?</p>
+    <p class="answer">In this model, <strong>preferences matter most in small exits, and price matters most in big ones.</strong></p>
+    <p>Explore the board, or practice a negotiation. New to this? <a href="#terms">See what the terms mean</a> or <a href="#payoff">see the chart</a>.</p>
     <div class="tabs" role="tablist" aria-label="Mode">
       <button type="button" role="tab" id="analysis-tab" aria-controls="analysis-panel" aria-selected="true">Analysis</button>
       <button type="button" role="tab" id="practice-tab" aria-controls="practice-panel" aria-selected="false" tabindex="-1">Practice</button>
@@ -68,39 +71,13 @@
         <ol class="history" id="history"></ol>
       </section>
     </div>
-
-    <section class="notes">
-      <h2>How to read this</h2>
-      <dl>
-        <div>
-          <dt>The board</dt>
-          <dd>Each column is a deal term. The investor pushes terms toward their side and the founders push back. A value that has been used can't return, and each change must help the side making it.</dd>
-        </div>
-        <div>
-          <dt>The score</dt>
-          <dd>0.00 is the base deal: $2M invested at $8M pre-money, with a 1x non-participating preference. +1.00 means the investor averages $1M more across 100,000 simulated exits.</dd>
-        </div>
-        <div>
-          <dt>Move labels</dt>
-          <dd>Compared with the best move: good is within $0.10M, a mistake is within $0.50M, and a blunder is worse. These cut-offs are our own choice.</dd>
-        </div>
-        <div>
-          <dt>Limits</dt>
-          <dd>Whoever has the last turn looks stronger, so a score is not a forecast of the final deal. The model counts money only: no trust, control terms, competing offers or later rounds.</dd>
-        </div>
-        <div>
-          <dt>Data</dt>
-          <dd>The normal scenario uses <a href="https://sethlevine.com/archives/2019/09/the-markets-are-great-but-venture-outcomes-havent-changed-much.html">Correlation Ventures data on 27,878 US financings, 2009–2018</a>. The pessimistic and optimistic scenarios are our own assumptions.</dd>
-        </div>
-      </dl>
-    </section>
     </div>
 
     <div id="practice-panel" role="tabpanel" aria-labelledby="practice-tab" hidden>
       <div id="practice-panel-content">
         <section class="setup" id="practice-setup" aria-labelledby="practice-setup-title">
           <h2 id="practice-setup-title">Negotiate against a founder</h2>
-          <p>You are the VC investor. Start from the base deal and finish with the highest score you can. The founder is trying to lower it, and always gets the last move.</p>
+          <p>You are the VC investor. Start from the base deal and finish with the highest score you can. The founder is trying to lower it, and always gets the last move, so even a perfect game can end below 0.00.</p>
           <div class="controls">
             <fieldset>
               <legend>Total moves (both sides)</legend>
@@ -182,6 +159,88 @@
         </div>
       </div>
     </div>
+
+    <section class="notes" id="payoff">
+      <h2>When does each term pay off?</h2>
+      <p class="lead">Each line shows how much one change adds to the investor’s payout, compared with the base deal. Move the slider to try different sale prices.</p>
+      <div class="chart-card">
+        <ul class="legend" id="chart-legend"></ul>
+        <div class="chart" id="chart"></div>
+        <label class="slider">
+          <span>Company sells for <strong id="exit-value">$10M</strong></span>
+          <input type="range" id="exit-slider" min="0" max="100" value="20" disabled>
+        </label>
+        <p class="sentence" id="chart-sentence">Loading the chart…</p>
+      </div>
+      <p>Of these three changes, the 2x preference adds the most in sales up to $12M, and participation leads from $12M to $32M. Above $32M the lower price wins and keeps growing, because it gives the investor a bigger share of everything.</p>
+      <details>
+        <summary>See the numbers as a table</summary>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr><th scope="col">Sale</th><th scope="col">Base deal pays</th><th scope="col">Lower price</th><th scope="col">Participation</th><th scope="col">2x preference</th></tr>
+            </thead>
+            <tbody id="chart-table"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section class="notes" id="terms">
+      <h2>What the terms mean</h2>
+      <dl>
+        <div>
+          <dt>Exit</dt>
+          <dd>The moment investors get paid, usually when the company is sold or goes public.</dd>
+        </div>
+        <div>
+          <dt>Pre-money</dt>
+          <dd>What the company is valued at before the investment. This is the “price”. Investing $2M at $8M pre-money buys 20% of the company. At $6M, the same $2M buys 25%.</dd>
+        </div>
+        <div>
+          <dt>Preference</dt>
+          <dd>How much the investor gets back before the founders get anything. On a $2M investment, 1x means the first $2M and 2x means the first $4M.</dd>
+        </div>
+        <div>
+          <dt>Participation</dt>
+          <dd>With none, the investor takes either the preference or their ownership share, whichever is larger. With participation, they take the preference and then a share of what’s left.</dd>
+        </div>
+        <div>
+          <dt>Cap</dt>
+          <dd>A limit on participation. With a 3x cap on $2M, the total stops at $6M, unless their plain ownership share would pay more.</dd>
+        </div>
+        <div>
+          <dt>Base deal</dt>
+          <dd>The starting point for every score: $2M invested at $8M pre-money, with a 1x preference and no participation.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="notes">
+      <h2>How to read this</h2>
+      <dl>
+        <div>
+          <dt>The board</dt>
+          <dd>Each column is a deal term. The investor pushes terms toward their side and the founders push back. A value that has been used can't return, and each change must help the side making it.</dd>
+        </div>
+        <div>
+          <dt>The score</dt>
+          <dd>0.00 is the base deal. +1.00 means the investor averages $1M more than that across 100,000 simulated exits, and −1.00 means $1M less.</dd>
+        </div>
+        <div>
+          <dt>Move labels</dt>
+          <dd>Compared with the best move: good is within $0.10M, a mistake is within $0.50M, and a blunder is worse. These cut-offs are our own choice.</dd>
+        </div>
+        <div>
+          <dt>Limits</dt>
+          <dd>Whoever has the last turn looks stronger, so a score is not a forecast of the final deal. The model counts money only: no trust, control terms, competing offers or later rounds.</dd>
+        </div>
+        <div>
+          <dt>Data</dt>
+          <dd>The normal scenario uses <a href="https://sethlevine.com/archives/2019/09/the-markets-are-great-but-venture-outcomes-havent-changed-much.html">Correlation Ventures data on 27,878 US financings, 2009–2018</a>. The pessimistic and optimistic scenarios are our own assumptions.</dd>
+        </div>
+      </dl>
+    </section>
   </main>
 </body>
 </html>
