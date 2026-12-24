@@ -1,0 +1,1258 @@
+{
+ "score_meaning": "investor's average payout in dollars",
+ "investment": 2000000,
+ "exits_per_scenario": 100000,
+ "seed": 42,
+ "deals": [
+  {
+   "pre_money": 10000000,
+   "preference": 1.0,
+   "participation": "none",
+   "scores": {
+    "pessimistic": 1368165.47,
+    "normal": 4377469.37,
+    "optimistic": 8625112.84
+   }
+  },
+  {
+   "pre_money": 10000000,
+   "preference": 1.0,
+   "participation": "cap_2x",
+   "scores": {
+    "pessimistic": 1453777.98,
+    "normal": 4499355.7,
+    "optimistic": 8771942.28
+   }
+  },
+  {
+   "pre_money": 10000000,
+   "preference": 1.0,
+   "participation": "cap_3x",
+   "scores": {
+    "pessimistic": 1494143.21,
+    "normal": 4559449.52,
+    "optimistic": 8846595.0
+   }
+  },
+  {
+   "pre_money": 10000000,
+   "preference": 1.0,
+   "participation": "cap_5x",
+   "scores": {
+    "pessimistic": 1546793.86,
+    "normal": 4667204.48,
+    "optimistic": 9009624.59
+   }
+  },
+  {
+   "pre_money": 10000000,
+   "preference": 1.0,
+   "participation": "uncapped",
+   "scores": {
+    "pessimistic": 1589284.93,
+    "normal": 4849525.57,
+    "optimistic": 9362592.11
+   }
+  },
+  {
+   "pre_money": 10000000,
+   "preference": 1.25,
+   "participation": "none",
+   "scores": {
+    "pessimistic": 1410272.17,
+    "normal": 4436954.5,
+    "optimistic": 8696532.76
+   }
+  },
+  {
+   "pre_money": 10000000,
+   "preference": 1.25,
+   "participation": "cap_2x",
+   "scores": {
+    "pessimistic": 1487728.96,
+    "normal": 4547269.7,
+    "optimistic": 8829504.2
+   }
+  },
+  {
+   "pre_money": 10000000,
+   "preference": 1.25,
+   "participation": "cap_3x",
+   "scores": {
+    "pessimistic": 1541090.89,
+    "normal": 4626326.01,
+    "optimistic": 8926966.76
+   }
+  },
+  {
+   "pre_money": 10000000,
+   "preference": 1.25,
+   "participation": "cap_5x",
+   "scores": {
+    "pessimistic": 1609839.08,
+    "normal": 4763096.96,
+    "optimistic": 9131431.48
+   }
+  },
+  {
+   "pre_money": 10000000,
+   "preference": 1.25,
+   "participation": "uncapped",
+   "scores": {
+    "pessimistic": 1664752.25,
+    "normal": 4996206.34,
+    "optimistic": 9581316.12
+   }
+  },
+  {
+   "pre_money": 10000000,
+   "preference": 1.5,
+   "participation": "none",
+   "scores": {
+    "pessimistic": 1452265.78,
+    "normal": 4496485.89,
+    "optimistic": 8767973.2
+   }
+  },
+  {
+   "pre_money": 10000000,
+   "preference": 1.5,
+   "participation": "cap_2x",
+   "scores": {
+    "pessimistic": 1513322.12,
+    "normal": 4583373.24,
+    "optimistic": 8872710.62
+   }
+  },
+  {
+   "pre_money": 10000000,
+   "preference": 1.5,
+   "participation": "cap_3x",
+   "scores": {
+    "pessimistic": 1581873.1,
+    "normal": 4684383.6,
+    "optimistic": 8996725.64
+   }
+  },
+  {
+   "pre_money": 10000000,
+   "preference": 1.5,
+   "participation": "cap_5x",
+   "scores": {
+    "pessimistic": 1667513.46,
+    "normal": 4850543.91,
+    "optimistic": 9242487.14
+   }
+  },
+  {
+   "pre_money": 10000000,
+   "preference": 1.5,
+   "participation": "uncapped",
+   "scores": {
+    "pessimistic": 1736161.01,
+    "normal": 5137037.96,
+    "optimistic": 9792996.75
+   }
+  },
+  {
+   "pre_money": 10000000,
+   "preference": 1.75,
+   "participation": "none",
+   "scores": {
+    "pessimistic": 1494229.84,
+    "normal": 4556014.67,
+    "optimistic": 8839763.1
+   }
+  },
+  {
+   "pre_money": 10000000,
+   "preference": 1.75,
+   "participation": "cap_2x",
+   "scores": {
+    "pessimistic": 1530032.9,
+    "normal": 4606936.83,
+    "optimistic": 8901011.89
+   }
+  },
+  {
+   "pre_money": 10000000,
+   "preference": 1.75,
+   "participation": "cap_3x",
+   "scores": {
+    "pessimistic": 1617096.5,
+    "normal": 4734371.2,
+    "optimistic": 9057022.78
+   }
+  },
+  {
+   "pre_money": 10000000,
+   "preference": 1.75,
+   "participation": "cap_5x",
+   "scores": {
+    "pessimistic": 1720401.83,
+    "normal": 4930433.91,
+    "optimistic": 9343949.76
+   }
+  },
+  {
+   "pre_money": 10000000,
+   "preference": 1.75,
+   "participation": "uncapped",
+   "scores": {
+    "pessimistic": 1804258.06,
+    "normal": 5273110.61,
+    "optimistic": 9999104.42
+   }
+  },
+  {
+   "pre_money": 10000000,
+   "preference": 2.0,
+   "participation": "none",
+   "scores": {
+    "pessimistic": 1536200.77,
+    "normal": 4615672.51,
+    "optimistic": 8911710.93
+   }
+  },
+  {
+   "pre_money": 10000000,
+   "preference": 2.0,
+   "participation": "cap_2x",
+   "scores": {
+    "pessimistic": 1536200.77,
+    "normal": 4615672.51,
+    "optimistic": 8911710.93
+   }
+  },
+  {
+   "pre_money": 10000000,
+   "preference": 2.0,
+   "participation": "cap_3x",
+   "scores": {
+    "pessimistic": 1646965.61,
+    "normal": 4776614.69,
+    "optimistic": 9107952.73
+   }
+  },
+  {
+   "pre_money": 10000000,
+   "preference": 2.0,
+   "participation": "cap_5x",
+   "scores": {
+    "pessimistic": 1768993.78,
+    "normal": 5003580.47,
+    "optimistic": 9436596.88
+   }
+  },
+  {
+   "pre_money": 10000000,
+   "preference": 2.0,
+   "participation": "uncapped",
+   "scores": {
+    "pessimistic": 1869646.41,
+    "normal": 5405302.1,
+    "optimistic": 10200617.01
+   }
+  },
+  {
+   "pre_money": 9000000,
+   "preference": 1.0,
+   "participation": "none",
+   "scores": {
+    "pessimistic": 1449526.31,
+    "normal": 4732272.25,
+    "optimistic": 9367822.42
+   }
+  },
+  {
+   "pre_money": 9000000,
+   "preference": 1.0,
+   "participation": "cap_2x",
+   "scores": {
+    "pessimistic": 1532485.34,
+    "normal": 4849988.96,
+    "optimistic": 9509647.36
+   }
+  },
+  {
+   "pre_money": 9000000,
+   "preference": 1.0,
+   "participation": "cap_3x",
+   "scores": {
+    "pessimistic": 1570903.98,
+    "normal": 4905756.27,
+    "optimistic": 9577077.83
+   }
+  },
+  {
+   "pre_money": 9000000,
+   "preference": 1.0,
+   "participation": "cap_5x",
+   "scores": {
+    "pessimistic": 1624899.09,
+    "normal": 5009258.48,
+    "optimistic": 9729717.01
+   }
+  },
+  {
+   "pre_money": 9000000,
+   "preference": 1.0,
+   "participation": "uncapped",
+   "scores": {
+    "pessimistic": 1671748.07,
+    "normal": 5202907.82,
+    "optimistic": 10100505.94
+   }
+  },
+  {
+   "pre_money": 9000000,
+   "preference": 1.25,
+   "participation": "none",
+   "scores": {
+    "pessimistic": 1489551.36,
+    "normal": 4788754.93,
+    "optimistic": 9435653.08
+   }
+  },
+  {
+   "pre_money": 9000000,
+   "preference": 1.25,
+   "participation": "cap_2x",
+   "scores": {
+    "pessimistic": 1564452.53,
+    "normal": 4895087.27,
+    "optimistic": 9563771.04
+   }
+  },
+  {
+   "pre_money": 9000000,
+   "preference": 1.25,
+   "participation": "cap_3x",
+   "scores": {
+    "pessimistic": 1615447.5,
+    "normal": 4969246.01,
+    "optimistic": 9653373.52
+   }
+  },
+  {
+   "pre_money": 9000000,
+   "preference": 1.25,
+   "participation": "cap_5x",
+   "scores": {
+    "pessimistic": 1684737.54,
+    "normal": 5099373.23,
+    "optimistic": 9843503.23
+   }
+  },
+  {
+   "pre_money": 9000000,
+   "preference": 1.25,
+   "participation": "uncapped",
+   "scores": {
+    "pessimistic": 1745843.25,
+    "normal": 5346921.67,
+    "optimistic": 10315253.14
+   }
+  },
+  {
+   "pre_money": 9000000,
+   "preference": 1.5,
+   "participation": "none",
+   "scores": {
+    "pessimistic": 1529493.75,
+    "normal": 4845273.17,
+    "optimistic": 9503447.29
+   }
+  },
+  {
+   "pre_money": 9000000,
+   "preference": 1.5,
+   "participation": "cap_2x",
+   "scores": {
+    "pessimistic": 1588355.81,
+    "normal": 4928861.75,
+    "optimistic": 9604151.82
+   }
+  },
+  {
+   "pre_money": 9000000,
+   "preference": 1.5,
+   "participation": "cap_3x",
+   "scores": {
+    "pessimistic": 1654105.5,
+    "normal": 5024208.14,
+    "optimistic": 9719494.05
+   }
+  },
+  {
+   "pre_money": 9000000,
+   "preference": 1.5,
+   "participation": "cap_5x",
+   "scores": {
+    "pessimistic": 1739205.78,
+    "normal": 5181226.14,
+    "optimistic": 9946830.66
+   }
+  },
+  {
+   "pre_money": 9000000,
+   "preference": 1.5,
+   "participation": "uncapped",
+   "scores": {
+    "pessimistic": 1815953.67,
+    "normal": 5485192.71,
+    "optimistic": 10523085.03
+   }
+  },
+  {
+   "pre_money": 9000000,
+   "preference": 1.75,
+   "participation": "none",
+   "scores": {
+    "pessimistic": 1569420.46,
+    "normal": 4901819.87,
+    "optimistic": 9571534.17
+   }
+  },
+  {
+   "pre_money": 9000000,
+   "preference": 1.75,
+   "participation": "cap_2x",
+   "scores": {
+    "pessimistic": 1603806.16,
+    "normal": 4950645.82,
+    "optimistic": 9630361.53
+   }
+  },
+  {
+   "pre_money": 9000000,
+   "preference": 1.75,
+   "participation": "cap_3x",
+   "scores": {
+    "pessimistic": 1687311.87,
+    "normal": 5071244.41,
+    "optimistic": 9776151.53
+   }
+  },
+  {
+   "pre_money": 9000000,
+   "preference": 1.75,
+   "participation": "cap_5x",
+   "scores": {
+    "pessimistic": 1789055.59,
+    "normal": 5255823.72,
+    "optimistic": 10040701.88
+   }
+  },
+  {
+   "pre_money": 9000000,
+   "preference": 1.75,
+   "participation": "uncapped",
+   "scores": {
+    "pessimistic": 1882812.6,
+    "normal": 5618791.31,
+    "optimistic": 10725445.29
+   }
+  },
+  {
+   "pre_money": 9000000,
+   "preference": 2.0,
+   "participation": "none",
+   "scores": {
+    "pessimistic": 1609429.81,
+    "normal": 4958611.38,
+    "optimistic": 9640127.5
+   }
+  },
+  {
+   "pre_money": 9000000,
+   "preference": 2.0,
+   "participation": "cap_2x",
+   "scores": {
+    "pessimistic": 1609429.81,
+    "normal": 4958611.38,
+    "optimistic": 9640127.5
+   }
+  },
+  {
+   "pre_money": 9000000,
+   "preference": 2.0,
+   "participation": "cap_3x",
+   "scores": {
+    "pessimistic": 1715319.55,
+    "normal": 5110849.33,
+    "optimistic": 9823884.58
+   }
+  },
+  {
+   "pre_money": 9000000,
+   "preference": 2.0,
+   "participation": "cap_5x",
+   "scores": {
+    "pessimistic": 1834868.46,
+    "normal": 5323927.47,
+    "optimistic": 10125897.98
+   }
+  },
+  {
+   "pre_money": 9000000,
+   "preference": 2.0,
+   "participation": "uncapped",
+   "scores": {
+    "pessimistic": 1947012.07,
+    "normal": 5748579.32,
+    "optimistic": 10923294.02
+   }
+  },
+  {
+   "pre_money": 8000000,
+   "preference": 1.0,
+   "participation": "none",
+   "scores": {
+    "pessimistic": 1548005.4,
+    "normal": 5159211.19,
+    "optimistic": 10260525.24
+   }
+  },
+  {
+   "pre_money": 8000000,
+   "preference": 1.0,
+   "participation": "cap_2x",
+   "scores": {
+    "pessimistic": 1627843.12,
+    "normal": 5272052.58,
+    "optimistic": 10396372.71
+   }
+  },
+  {
+   "pre_money": 8000000,
+   "preference": 1.0,
+   "participation": "cap_3x",
+   "scores": {
+    "pessimistic": 1664682.66,
+    "normal": 5325278.04,
+    "optimistic": 10460221.04
+   }
+  },
+  {
+   "pre_money": 8000000,
+   "preference": 1.0,
+   "participation": "cap_5x",
+   "scores": {
+    "pessimistic": 1717182.29,
+    "normal": 5420651.78,
+    "optimistic": 10597693.67
+   }
+  },
+  {
+   "pre_money": 8000000,
+   "preference": 1.0,
+   "participation": "uncapped",
+   "scores": {
+    "pessimistic": 1770703.84,
+    "normal": 5626966.52,
+    "optimistic": 10986002.52
+   }
+  },
+  {
+   "pre_money": 8000000,
+   "preference": 1.25,
+   "participation": "none",
+   "scores": {
+    "pessimistic": 1585785.1,
+    "normal": 5212538.79,
+    "optimistic": 10324485.78
+   }
+  },
+  {
+   "pre_money": 8000000,
+   "preference": 1.25,
+   "participation": "cap_2x",
+   "scores": {
+    "pessimistic": 1657646.83,
+    "normal": 5314154.01,
+    "optimistic": 10446849.92
+   }
+  },
+  {
+   "pre_money": 8000000,
+   "preference": 1.25,
+   "participation": "cap_3x",
+   "scores": {
+    "pessimistic": 1706708.11,
+    "normal": 5385121.86,
+    "optimistic": 10532191.87
+   }
+  },
+  {
+   "pre_money": 8000000,
+   "preference": 1.25,
+   "participation": "cap_5x",
+   "scores": {
+    "pessimistic": 1773358.58,
+    "normal": 5504499.41,
+    "optimistic": 10702714.45
+   }
+  },
+  {
+   "pre_money": 8000000,
+   "preference": 1.25,
+   "participation": "uncapped",
+   "scores": {
+    "pessimistic": 1843152.46,
+    "normal": 5767780.05,
+    "optimistic": 11195977.57
+   }
+  },
+  {
+   "pre_money": 8000000,
+   "preference": 1.5,
+   "participation": "none",
+   "scores": {
+    "pessimistic": 1623466.88,
+    "normal": 5265675.8,
+    "optimistic": 10388254.28
+   }
+  },
+  {
+   "pre_money": 8000000,
+   "preference": 1.5,
+   "participation": "cap_2x",
+   "scores": {
+    "pessimistic": 1679755.84,
+    "normal": 5345433.13,
+    "optimistic": 10484218.53
+   }
+  },
+  {
+   "pre_money": 8000000,
+   "preference": 1.5,
+   "participation": "cap_3x",
+   "scores": {
+    "pessimistic": 1742980.97,
+    "normal": 5436604.3,
+    "optimistic": 10594125.71
+   }
+  },
+  {
+   "pre_money": 8000000,
+   "preference": 1.5,
+   "participation": "cap_5x",
+   "scores": {
+    "pessimistic": 1824467.82,
+    "normal": 5580413.65,
+    "optimistic": 10797408.43
+   }
+  },
+  {
+   "pre_money": 8000000,
+   "preference": 1.5,
+   "participation": "uncapped",
+   "scores": {
+    "pessimistic": 1911704.87,
+    "normal": 5902978.41,
+    "optimistic": 11399190.97
+   }
+  },
+  {
+   "pre_money": 8000000,
+   "preference": 1.75,
+   "participation": "none",
+   "scores": {
+    "pessimistic": 1661128.36,
+    "normal": 5318994.68,
+    "optimistic": 10452413.73
+   }
+  },
+  {
+   "pre_money": 8000000,
+   "preference": 1.75,
+   "participation": "cap_2x",
+   "scores": {
+    "pessimistic": 1693870.12,
+    "normal": 5365349.19,
+    "optimistic": 10508222.82
+   }
+  },
+  {
+   "pre_money": 8000000,
+   "preference": 1.75,
+   "participation": "cap_3x",
+   "scores": {
+    "pessimistic": 1773985.56,
+    "normal": 5480504.45,
+    "optimistic": 10646964.44
+   }
+  },
+  {
+   "pre_money": 8000000,
+   "preference": 1.75,
+   "participation": "cap_5x",
+   "scores": {
+    "pessimistic": 1871172.86,
+    "normal": 5649332.9,
+    "optimistic": 10882947.62
+   }
+  },
+  {
+   "pre_money": 8000000,
+   "preference": 1.75,
+   "participation": "uncapped",
+   "scores": {
+    "pessimistic": 1977078.04,
+    "normal": 6033608.15,
+    "optimistic": 11597054.34
+   }
+  },
+  {
+   "pre_money": 8000000,
+   "preference": 2.0,
+   "participation": "none",
+   "scores": {
+    "pessimistic": 1698933.55,
+    "normal": 5372516.97,
+    "optimistic": 10517027.47
+   }
+  },
+  {
+   "pre_money": 8000000,
+   "preference": 2.0,
+   "participation": "cap_2x",
+   "scores": {
+    "pessimistic": 1698933.55,
+    "normal": 5372516.97,
+    "optimistic": 10517027.47
+   }
+  },
+  {
+   "pre_money": 8000000,
+   "preference": 2.0,
+   "participation": "cap_3x",
+   "scores": {
+    "pessimistic": 1800015.62,
+    "normal": 5517210.43,
+    "optimistic": 10691149.27
+   }
+  },
+  {
+   "pre_money": 8000000,
+   "preference": 2.0,
+   "participation": "cap_5x",
+   "scores": {
+    "pessimistic": 1914014.35,
+    "normal": 5711879.35,
+    "optimistic": 10960126.02
+   }
+  },
+  {
+   "pre_money": 8000000,
+   "preference": 2.0,
+   "participation": "uncapped",
+   "scores": {
+    "pessimistic": 2039850.86,
+    "normal": 6160511.99,
+    "optimistic": 11790506.43
+   }
+  },
+  {
+   "pre_money": 7000000,
+   "preference": 1.0,
+   "participation": "none",
+   "scores": {
+    "pessimistic": 1669411.04,
+    "normal": 5682433.58,
+    "optimistic": 11353309.56
+   }
+  },
+  {
+   "pre_money": 7000000,
+   "preference": 1.0,
+   "participation": "cap_2x",
+   "scores": {
+    "pessimistic": 1745560.23,
+    "normal": 5789742.32,
+    "optimistic": 11482305.57
+   }
+  },
+  {
+   "pre_money": 7000000,
+   "preference": 1.0,
+   "participation": "cap_3x",
+   "scores": {
+    "pessimistic": 1781178.71,
+    "normal": 5841595.71,
+    "optimistic": 11544854.09
+   }
+  },
+  {
+   "pre_money": 7000000,
+   "preference": 1.0,
+   "participation": "cap_5x",
+   "scores": {
+    "pessimistic": 1829595.03,
+    "normal": 5925752.46,
+    "optimistic": 11663018.3
+   }
+  },
+  {
+   "pre_money": 7000000,
+   "preference": 1.0,
+   "participation": "uncapped",
+   "scores": {
+    "pessimistic": 1891649.77,
+    "normal": 6145260.48,
+    "optimistic": 12068276.13
+   }
+  },
+  {
+   "pre_money": 7000000,
+   "preference": 1.25,
+   "participation": "none",
+   "scores": {
+    "pessimistic": 1704718.64,
+    "normal": 5732396.3,
+    "optimistic": 11413143.88
+   }
+  },
+  {
+   "pre_money": 7000000,
+   "preference": 1.25,
+   "participation": "cap_2x",
+   "scores": {
+    "pessimistic": 1773034.9,
+    "normal": 5828612.98,
+    "optimistic": 11528861.71
+   }
+  },
+  {
+   "pre_money": 7000000,
+   "preference": 1.25,
+   "participation": "cap_3x",
+   "scores": {
+    "pessimistic": 1820351.92,
+    "normal": 5897288.46,
+    "optimistic": 11611874.73
+   }
+  },
+  {
+   "pre_money": 7000000,
+   "preference": 1.25,
+   "participation": "cap_5x",
+   "scores": {
+    "pessimistic": 1881953.83,
+    "normal": 6002813.98,
+    "optimistic": 11758206.08
+   }
+  },
+  {
+   "pre_money": 7000000,
+   "preference": 1.25,
+   "participation": "uncapped",
+   "scores": {
+    "pessimistic": 1962085.94,
+    "normal": 6282162.53,
+    "optimistic": 12272418.54
+   }
+  },
+  {
+   "pre_money": 7000000,
+   "preference": 1.5,
+   "participation": "none",
+   "scores": {
+    "pessimistic": 1739887.86,
+    "normal": 5781866.98,
+    "optimistic": 11472537.42
+   }
+  },
+  {
+   "pre_money": 7000000,
+   "preference": 1.5,
+   "participation": "cap_2x",
+   "scores": {
+    "pessimistic": 1793210.31,
+    "normal": 5857173.38,
+    "optimistic": 11562956.68
+   }
+  },
+  {
+   "pre_money": 7000000,
+   "preference": 1.5,
+   "participation": "cap_3x",
+   "scores": {
+    "pessimistic": 1853987.61,
+    "normal": 5944977.38,
+    "optimistic": 11669113.63
+   }
+  },
+  {
+   "pre_money": 7000000,
+   "preference": 1.5,
+   "participation": "cap_5x",
+   "scores": {
+    "pessimistic": 1929470.09,
+    "normal": 6072190.11,
+    "optimistic": 11843433.88
+   }
+  },
+  {
+   "pre_money": 7000000,
+   "preference": 1.5,
+   "participation": "uncapped",
+   "scores": {
+    "pessimistic": 2028734.11,
+    "normal": 6413605.38,
+    "optimistic": 12469987.12
+   }
+  },
+  {
+   "pre_money": 7000000,
+   "preference": 1.75,
+   "participation": "none",
+   "scores": {
+    "pessimistic": 1775067.31,
+    "normal": 5831501.06,
+    "optimistic": 11532212.45
+   }
+  },
+  {
+   "pre_money": 7000000,
+   "preference": 1.75,
+   "participation": "cap_2x",
+   "scores": {
+    "pessimistic": 1805902.72,
+    "normal": 5875102.81,
+    "optimistic": 11584619.53
+   }
+  },
+  {
+   "pre_money": 7000000,
+   "preference": 1.75,
+   "participation": "cap_3x",
+   "scores": {
+    "pessimistic": 1882575.78,
+    "normal": 5985413.02,
+    "optimistic": 11717750.41
+   }
+  },
+  {
+   "pre_money": 7000000,
+   "preference": 1.75,
+   "participation": "cap_5x",
+   "scores": {
+    "pessimistic": 1972715.18,
+    "normal": 6134804.58,
+    "optimistic": 11920092.83
+   }
+  },
+  {
+   "pre_money": 7000000,
+   "preference": 1.75,
+   "participation": "uncapped",
+   "scores": {
+    "pessimistic": 2092291.36,
+    "normal": 6540606.52,
+    "optimistic": 12662354.29
+   }
+  },
+  {
+   "pre_money": 7000000,
+   "preference": 2.0,
+   "participation": "none",
+   "scores": {
+    "pessimistic": 1810389.64,
+    "normal": 5881452.91,
+    "optimistic": 11592433.37
+   }
+  },
+  {
+   "pre_money": 7000000,
+   "preference": 2.0,
+   "participation": "cap_2x",
+   "scores": {
+    "pessimistic": 1810389.64,
+    "normal": 5881452.91,
+    "optimistic": 11592433.37
+   }
+  },
+  {
+   "pre_money": 7000000,
+   "preference": 2.0,
+   "participation": "cap_3x",
+   "scores": {
+    "pessimistic": 1906442.96,
+    "normal": 6018941.55,
+    "optimistic": 11758188.19
+   }
+  },
+  {
+   "pre_money": 7000000,
+   "preference": 2.0,
+   "participation": "cap_5x",
+   "scores": {
+    "pessimistic": 2012201.97,
+    "normal": 6191489.8,
+    "optimistic": 11988950.37
+   }
+  },
+  {
+   "pre_money": 7000000,
+   "preference": 2.0,
+   "participation": "uncapped",
+   "scores": {
+    "pessimistic": 2153320.49,
+    "normal": 6663985.24,
+    "optimistic": 12850432.7
+   }
+  },
+  {
+   "pre_money": 6000000,
+   "preference": 1.0,
+   "participation": "none",
+   "scores": {
+    "pessimistic": 1822513.4,
+    "normal": 6338332.81,
+    "optimistic": 12721577.53
+   }
+  },
+  {
+   "pre_money": 6000000,
+   "preference": 1.0,
+   "participation": "cap_2x",
+   "scores": {
+    "pessimistic": 1894260.33,
+    "normal": 6439152.25,
+    "optimistic": 12842588.82
+   }
+  },
+  {
+   "pre_money": 6000000,
+   "preference": 1.0,
+   "participation": "cap_3x",
+   "scores": {
+    "pessimistic": 1928460.95,
+    "normal": 6489032.43,
+    "optimistic": 12903008.26
+   }
+  },
+  {
+   "pre_money": 6000000,
+   "preference": 1.0,
+   "participation": "cap_5x",
+   "scores": {
+    "pessimistic": 1972778.9,
+    "normal": 6561437.95,
+    "optimistic": 12999721.54
+   }
+  },
+  {
+   "pre_money": 6000000,
+   "preference": 1.0,
+   "participation": "uncapped",
+   "scores": {
+    "pessimistic": 2042832.2,
+    "normal": 6793127.93,
+    "optimistic": 13421118.14
+   }
+  },
+  {
+   "pre_money": 6000000,
+   "preference": 1.25,
+   "participation": "none",
+   "scores": {
+    "pessimistic": 1855019.92,
+    "normal": 6384450.69,
+    "optimistic": 12776740.34
+   }
+  },
+  {
+   "pre_money": 6000000,
+   "preference": 1.25,
+   "participation": "cap_2x",
+   "scores": {
+    "pessimistic": 1919144.87,
+    "normal": 6474454.58,
+    "optimistic": 12884822.08
+   }
+  },
+  {
+   "pre_money": 6000000,
+   "preference": 1.25,
+   "participation": "cap_3x",
+   "scores": {
+    "pessimistic": 1964421.1,
+    "normal": 6540106.38,
+    "optimistic": 12964326.44
+   }
+  },
+  {
+   "pre_money": 6000000,
+   "preference": 1.25,
+   "participation": "cap_5x",
+   "scores": {
+    "pessimistic": 2020863.03,
+    "normal": 6630906.69,
+    "optimistic": 13084283.86
+   }
+  },
+  {
+   "pre_money": 6000000,
+   "preference": 1.25,
+   "participation": "uncapped",
+   "scores": {
+    "pessimistic": 2110752.78,
+    "normal": 6925140.62,
+    "optimistic": 13617969.74
+   }
+  },
+  {
+   "pre_money": 6000000,
+   "preference": 1.5,
+   "participation": "none",
+   "scores": {
+    "pessimistic": 1887404.29,
+    "normal": 6430058.5,
+    "optimistic": 12831384.8
+   }
+  },
+  {
+   "pre_money": 6000000,
+   "preference": 1.5,
+   "participation": "cap_2x",
+   "scores": {
+    "pessimistic": 1937243.8,
+    "normal": 6500034.04,
+    "optimistic": 12915409.21
+   }
+  },
+  {
+   "pre_money": 6000000,
+   "preference": 1.5,
+   "participation": "cap_3x",
+   "scores": {
+    "pessimistic": 1995104.07,
+    "normal": 6583593.73,
+    "optimistic": 13016507.97
+   }
+  },
+  {
+   "pre_money": 6000000,
+   "preference": 1.5,
+   "participation": "cap_5x",
+   "scores": {
+    "pessimistic": 2064269.96,
+    "normal": 6693173.09,
+    "optimistic": 13159580.47
+   }
+  },
+  {
+   "pre_money": 6000000,
+   "preference": 1.5,
+   "participation": "uncapped",
+   "scores": {
+    "pessimistic": 2175020.66,
+    "normal": 7051889.09,
+    "optimistic": 13808482.31
+   }
+  },
+  {
+   "pre_money": 6000000,
+   "preference": 1.75,
+   "participation": "none",
+   "scores": {
+    "pessimistic": 1919783.48,
+    "normal": 6475507.45,
+    "optimistic": 12886141.06
+   }
+  },
+  {
+   "pre_money": 6000000,
+   "preference": 1.75,
+   "participation": "cap_2x",
+   "scores": {
+    "pessimistic": 1948431.58,
+    "normal": 6515883.22,
+    "optimistic": 12934583.2
+   }
+  },
+  {
+   "pre_money": 6000000,
+   "preference": 1.75,
+   "participation": "cap_3x",
+   "scores": {
+    "pessimistic": 2021045.96,
+    "normal": 6620136.54,
+    "optimistic": 13060464.93
+   }
+  },
+  {
+   "pre_money": 6000000,
+   "preference": 1.75,
+   "participation": "cap_5x",
+   "scores": {
+    "pessimistic": 2103570.99,
+    "normal": 6749044.47,
+    "optimistic": 13226838.62
+   }
+  },
+  {
+   "pre_money": 6000000,
+   "preference": 1.75,
+   "participation": "uncapped",
+   "scores": {
+    "pessimistic": 2236308.01,
+    "normal": 7174354.47,
+    "optimistic": 13993979.22
+   }
+  },
+  {
+   "pre_money": 6000000,
+   "preference": 2.0,
+   "participation": "none",
+   "scores": {
+    "pessimistic": 1952321.06,
+    "normal": 6521389.92,
+    "optimistic": 12941372.09
+   }
+  },
+  {
+   "pre_money": 6000000,
+   "preference": 2.0,
+   "participation": "cap_2x",
+   "scores": {
+    "pessimistic": 1952321.06,
+    "normal": 6521389.92,
+    "optimistic": 12941372.09
+   }
+  },
+  {
+   "pre_money": 6000000,
+   "preference": 2.0,
+   "participation": "cap_3x",
+   "scores": {
+    "pessimistic": 2042559.83,
+    "normal": 6650233.77,
+    "optimistic": 13096792.86
+   }
+  },
+  {
+   "pre_money": 6000000,
+   "preference": 2.0,
+   "participation": "cap_5x",
+   "scores": {
+    "pessimistic": 2139440.32,
+    "normal": 6799896.14,
+    "optimistic": 13288034.86
+   }
+  },
+  {
+   "pre_money": 6000000,
+   "preference": 2.0,
+   "participation": "uncapped",
+   "scores": {
+    "pessimistic": 2295157.53,
+    "normal": 7293326.81,
+    "optimistic": 14175340.55
+   }
+  }
+ ]
+}

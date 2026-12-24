@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VC Deal Engine</title>
+  <meta name="description" content="Analyze a venture deal like a chess position: see what each term is worth and what to negotiate next.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <h1>VC Deal Engine</h1>
+    <p>When do deal terms actually matter to a VC? Play a negotiation move by move and see what each term is worth.</p>
+  </header>
+
+  <main>
+    <section class="controls" aria-label="Settings">
+      <fieldset>
+        <legend>Exit scenario</legend>
+        <div class="choices" id="scenario"></div>
+      </fieldset>
+      <fieldset>
+        <legend>View as</legend>
+        <div class="choices" id="view"></div>
+      </fieldset>
+      <fieldset>
+        <legend>First to move (restarts)</legend>
+        <div class="choices" id="first"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Turns to look ahead</legend>
+        <div class="choices" id="depth"></div>
+      </fieldset>
+    </section>
+
+    <div class="table">
+      <section class="evaluation" aria-label="Evaluation of the current deal">
+        <output id="eval-number">0.00</output>
+        <div class="bar" id="bar" aria-hidden="true">
+          <div class="bar-investor" id="bar-investor"></div>
+          <div class="bar-middle"></div>
+        </div>
+      </section>
+
+      <section class="board-area" aria-labelledby="turn">
+        <h2 id="turn" aria-live="polite">Loading deal scores…</h2>
+        <div class="board" id="board"></div>
+        <p class="meaning" id="meaning"></p>
+        <div class="buttons">
+          <button type="button" id="accept">Accept deal</button>
+          <button type="button" id="undo">Undo</button>
+          <button type="button" id="reset">Reset</button>
+        </div>
+      </section>
+
+      <section class="analysis" aria-labelledby="moves-title">
+        <h2 id="moves-title">Top moves</h2>
+        <ol class="moves" id="moves"></ol>
+        <p class="hint" id="moves-hint"></p>
+        <h2>Moves played</h2>
+        <ol class="history" id="history"></ol>
+      </section>
+    </div>
+
+    <section class="notes">
+      <h2>How to read this</h2>
+      <dl>
+        <div>
+          <dt>The board</dt>
+          <dd>Each column is a deal term. The investor pushes terms toward their side and the founders push back. A value that has been used can't return, and each change must help the side making it.</dd>
+        </div>
+        <div>
+          <dt>The score</dt>
+          <dd>0.00 is the base deal: $2M invested at $8M pre-money, with a 1x non-participating preference. +1.00 means the investor averages $1M more across 100,000 simulated exits.</dd>
+        </div>
+        <div>
+          <dt>Move labels</dt>
+          <dd>Compared with the best move: good is within $0.10M, a mistake is within $0.50M, and a blunder is worse. These cut-offs are our own choice.</dd>
+        </div>
+        <div>
+          <dt>Limits</dt>
+          <dd>Whoever has the last turn looks stronger, so a score is not a forecast of the final deal. The model counts money only: no trust, control terms, competing offers or later rounds.</dd>
+        </div>
+        <div>
+          <dt>Data</dt>
+          <dd>The normal scenario uses <a href="https://sethlevine.com/archives/2019/09/the-markets-are-great-but-venture-outcomes-havent-changed-much.html">Correlation Ventures data on 27,878 US financings, 2009–2018</a>. The pessimistic and optimistic scenarios are our own assumptions.</dd>
+        </div>
+      </dl>
+    </section>
+  </main>
+</body>
+</html>
