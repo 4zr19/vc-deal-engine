@@ -9,13 +9,12 @@
   <link rel="stylesheet" href="style.css">
   <script type="module" src="app.js"></script>
   <script type="module" src="chart.js"></script>
+  <script type="module" src="explain.js"></script>
 </head>
 <body>
   <header>
     <h1>VC Deal Engine</h1>
-    <p class="question">When do deal terms actually matter to a VC?</p>
-    <p class="answer">In this model, <strong>preferences matter most in small exits, and price matters most in big ones.</strong></p>
-    <p>Explore the board, or practice a negotiation. New to this? <a href="#terms">See what the terms mean</a> or <a href="#payoff">see the chart</a>.</p>
+    <p class="purpose">See what each deal term is worth, and what to ask for next.</p>
     <div class="tabs" role="tablist" aria-label="Mode">
       <button type="button" role="tab" id="analysis-tab" aria-controls="analysis-panel" aria-selected="true">Analysis</button>
       <button type="button" role="tab" id="practice-tab" aria-controls="practice-panel" aria-selected="false" tabindex="-1">Practice</button>
@@ -23,7 +22,39 @@
   </header>
 
   <main>
-    <div id="analysis-panel" role="tabpanel" aria-labelledby="analysis-tab">
+    <div id="analysis-panel" class="waiting" role="tabpanel" aria-labelledby="analysis-tab">
+    <div class="play">
+      <section class="evaluation" id="evaluation" aria-label="Score of the current deal">
+        <p class="score"><output id="eval-number">…</output> <button type="button" class="explained" data-explain="base-deal">vs base deal</button></p>
+        <div class="bar-column" aria-hidden="true">
+          <span class="bar-side" id="bar-top">Founders</span>
+          <div class="bar"><div class="bar-investor"></div><div class="bar-middle"></div></div>
+          <span class="bar-side" id="bar-bottom">Investor</span>
+        </div>
+      </section>
+
+      <section class="board-area" aria-labelledby="turn">
+        <h2 id="turn" tabindex="-1" aria-live="polite">Loading deal scores…</h2>
+        <p class="deal" id="deal"></p>
+        <div class="board" id="board"></div>
+        <p class="meaning" id="meaning"></p>
+        <div class="buttons">
+          <button type="button" class="primary" id="accept" disabled>Accept deal</button>
+          <button type="button" id="undo" disabled>Undo</button>
+          <button type="button" id="reset" disabled>Reset</button>
+          <button type="button" id="retry" hidden>Try again</button>
+        </div>
+      </section>
+
+      <section class="analysis" aria-labelledby="moves-title">
+        <h2 id="moves-title">Best moves</h2>
+        <ol class="moves" id="moves"></ol>
+        <p class="hint" id="moves-hint"></p>
+        <h2>Moves played</h2>
+        <ol class="history" id="history"></ol>
+      </section>
+    </div>
+
     <section class="controls" aria-label="Settings">
       <fieldset>
         <legend>Exit scenario</legend>
@@ -42,42 +73,13 @@
         <div class="choices" id="depth"></div>
       </fieldset>
     </section>
-
-    <div class="table">
-      <section class="evaluation" aria-label="Evaluation of the current deal">
-        <output id="eval-number">0.00</output>
-        <div class="bar" id="bar" aria-hidden="true">
-          <div class="bar-investor" id="bar-investor"></div>
-          <div class="bar-middle"></div>
-        </div>
-      </section>
-
-      <section class="board-area" aria-labelledby="turn">
-        <h2 id="turn" aria-live="polite">Loading deal scores…</h2>
-        <div class="board" id="board"></div>
-        <p class="meaning" id="meaning"></p>
-        <div class="buttons">
-          <button type="button" id="accept">Accept deal</button>
-          <button type="button" id="undo">Undo</button>
-          <button type="button" id="reset">Reset</button>
-        </div>
-      </section>
-
-      <section class="analysis" aria-labelledby="moves-title">
-        <h2 id="moves-title">Top moves</h2>
-        <ol class="moves" id="moves"></ol>
-        <p class="hint" id="moves-hint"></p>
-        <h2>Moves played</h2>
-        <ol class="history" id="history"></ol>
-      </section>
-    </div>
     </div>
 
     <div id="practice-panel" role="tabpanel" aria-labelledby="practice-tab" hidden>
       <div id="practice-panel-content">
         <section class="setup" id="practice-setup" aria-labelledby="practice-setup-title">
           <h2 id="practice-setup-title">Negotiate against a founder</h2>
-          <p>You are the VC investor. Start from the base deal and finish with the highest score you can. The founder is trying to lower it, and always gets the last move, so even a perfect game can end below 0.00.</p>
+          <p>You are the VC investor. Start from the base deal and finish with the highest score you can. The founder is trying to lower it, and always gets the last move, so even a perfect game can end below $0.00M.</p>
           <div class="controls">
             <fieldset>
               <legend>Total moves (both sides)</legend>
@@ -103,23 +105,24 @@
             <div><dt>Moves remaining</dt><dd id="practice-left"></dd></div>
           </dl>
 
-          <div class="table">
-            <section class="evaluation" aria-label="Evaluation of the current deal">
-              <output id="practice-eval-number">0.00</output>
-              <div class="bar" id="practice-bar" aria-hidden="true">
-                <div class="bar-investor" id="practice-bar-investor"></div>
-                <div class="bar-middle"></div>
+          <div class="play">
+            <section class="evaluation" id="practice-evaluation" aria-label="Score of the current deal">
+              <p class="score"><output id="practice-eval-number">…</output> <button type="button" class="explained" data-explain="base-deal">vs base deal</button></p>
+              <div class="bar-column" aria-hidden="true">
+                <span class="bar-side" id="practice-bar-top">Founders</span>
+                <div class="bar"><div class="bar-investor"></div><div class="bar-middle"></div></div>
+                <span class="bar-side" id="practice-bar-bottom">Investor</span>
               </div>
             </section>
 
             <section class="board-area" aria-labelledby="practice-turn">
               <h2 id="practice-turn" tabindex="-1"></h2>
               <p class="reply" id="practice-reply" aria-live="polite"></p>
+              <p class="deal" id="practice-deal"></p>
               <div class="board" id="practice-board"></div>
-              <p class="terms"><strong>Current deal:</strong> <span id="practice-terms"></span></p>
               <p class="meaning" id="practice-meaning"></p>
               <div class="buttons">
-                <button type="button" id="practice-accept">Accept deal</button>
+                <button type="button" class="primary" id="practice-accept">Accept deal</button>
                 <button type="button" id="practice-new">New setup</button>
               </div>
             </section>
@@ -127,9 +130,9 @@
             <section class="analysis" aria-label="Hints, results and moves played">
               <div class="summary" id="practice-summary" hidden>
                 <h2 id="practice-summary-title" tabindex="-1">How you did</h2>
+                <p class="final-score"><strong id="practice-final-score"></strong> compared with the base deal</p>
                 <dl>
                   <div><dt>Final deal</dt><dd id="practice-final-deal"></dd></div>
-                  <div><dt>Your final score</dt><dd id="practice-final-score"></dd></div>
                   <div><dt>Biggest mistake</dt><dd id="practice-mistake"></dd></div>
                   <div><dt>Value the founder gave up</dt><dd id="practice-gave-up"></dd></div>
                   <div>
@@ -162,6 +165,7 @@
 
     <section class="notes" id="payoff">
       <h2>When does each term pay off?</h2>
+      <p class="finding">In this model, preferences matter most in small exits, and price matters most in big ones.</p>
       <p class="lead">Each line shows how much one change adds to the investor’s payout, compared with the base deal. Move the slider to try different sale prices.</p>
       <div class="chart-card">
         <ul class="legend" id="chart-legend"></ul>
@@ -189,27 +193,27 @@
     <section class="notes" id="terms">
       <h2>What the terms mean</h2>
       <dl>
-        <div>
+        <div id="term-exit">
           <dt>Exit</dt>
           <dd>The moment investors get paid, usually when the company is sold or goes public.</dd>
         </div>
-        <div>
+        <div id="term-pre-money">
           <dt>Pre-money</dt>
           <dd>What the company is valued at before the investment. This is the “price”. Investing $2M at $8M pre-money buys 20% of the company. At $6M, the same $2M buys 25%.</dd>
         </div>
-        <div>
-          <dt>Preference</dt>
+        <div id="term-preference">
+          <dt>Liquidation preference</dt>
           <dd>How much the investor gets back before the founders get anything. On a $2M investment, 1x means the first $2M and 2x means the first $4M.</dd>
         </div>
-        <div>
+        <div id="term-participation">
           <dt>Participation</dt>
           <dd>With none, the investor takes either the preference or their ownership share, whichever is larger. With participation, they take the preference and then a share of what’s left.</dd>
         </div>
-        <div>
+        <div id="term-cap">
           <dt>Cap</dt>
           <dd>A limit on participation. With a 3x cap on $2M, the total stops at $6M, unless their plain ownership share would pay more.</dd>
         </div>
-        <div>
+        <div id="term-base-deal">
           <dt>Base deal</dt>
           <dd>The starting point for every score: $2M invested at $8M pre-money, with a 1x preference and no participation.</dd>
         </div>
@@ -220,16 +224,16 @@
       <h2>How to read this</h2>
       <dl>
         <div>
-          <dt>The board</dt>
-          <dd>Each column is a deal term. The investor pushes terms toward their side and the founders push back. A value that has been used can't return, and each change must help the side making it.</dd>
+          <dt>Changing a term</dt>
+          <dd>Open a term to see its five values. They run in order, and the ones that suit your own side are at the bottom. A gold edge means a best move is inside. A value that has been used can't return, and each change must help the side making it.</dd>
         </div>
         <div>
           <dt>The score</dt>
-          <dd>0.00 is the base deal. +1.00 means the investor averages $1M more than that across 100,000 simulated exits, and −1.00 means $1M less.</dd>
+          <dd>$0.00M is the base deal. +$1.00M means the investor averages $1M more than that across 100,000 simulated exits, and −$1.00M means $1M less. The notches on the bar mark the base deal.</dd>
         </div>
         <div>
           <dt>Move labels</dt>
-          <dd>Compared with the best move: good is within $0.10M, a mistake is within $0.50M, and a blunder is worse. These cut-offs are our own choice.</dd>
+          <dd>Compared with the best move: good (!) is within $0.10M, a mistake (?) is within $0.50M, and a blunder (??) is worse. These cut-offs are our own choice.</dd>
         </div>
         <div>
           <dt>Limits</dt>

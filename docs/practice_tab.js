@@ -4,8 +4,10 @@ import { ACCEPT, scenarioScores } from "./engine.js";
 import { founderMove, investorMove, isOver, newGame, rankedMoves, summarize } from "./practice.js";
 import { FOUNDER_LEVELS } from "./practice_config.js";
 import {
-  drawBoard, drawChoiceGroup, drawEvaluation, drawMoveHistory, drawTopMoves, element, evaluation,
-  keepFocus, moveName, signed, valueName,
+  dollars, drawBestMoves, drawDeal, drawHistory, drawScore, drawTerms,
+} from "./board_view.js";
+import {
+  drawChoiceGroup, element, evaluation, keepFocus, moveName, participationPhrase, valueName,
 } from "./ui.js";
 
 const LEVELS = Object.keys(FOUNDER_LEVELS); // from easiest to toughest
@@ -33,9 +35,8 @@ const millions = (dollars) => {
 };
 
 function dealName([preMoney, preference, participation]) {
-  const share = { none: "no participation", uncapped: "uncapped participation" }[participation]
-    ?? `participation with a ${valueName(2, participation)}`;
-  return `${valueName(0, preMoney)} pre-money, ${valueName(1, preference)} preference, ${share}`;
+  return `${valueName(0, preMoney)} pre-money, ${valueName(1, preference)} preference, `
+    + participationPhrase(participation);
 }
 
 // One plain-English sentence about the founder's latest reply.
@@ -127,7 +128,7 @@ function drawSummary() {
 
   byId("final-deal").textContent = `${dealName(result.terms)}. `
     + (result.signed ? "Signed by both sides." : "The moves ran out.");
-  byId("final-score").textContent = `${signed(score)} compared with the base deal.`;
+  byId("final-score").textContent = dollars(score);
   byId("mistake").textContent = mistake
     ? `Move ${mistake.number}, ${moveName(mistake.move)}, cost you ${millions(mistake.loss)}. `
       + `The best move was ${moveName(mistake.bestMove)}.`
@@ -138,7 +139,7 @@ function drawSummary() {
 
   byId("best-line").replaceChildren(...result.bestLine.history.map(({ before, move }) =>
     element("li", "", `${before.investorTurn ? "You" : "Founder"}: ${moveName(move)}`)));
-  let comparison = `This ends at ${signed(best)} if both sides play their best.`;
+  let comparison = `This ends at ${dollars(best)} if both sides play their best.`;
   if (result.score > result.bestLine.score) {
     comparison += " You did better because the founder gave up value.";
   }
@@ -154,16 +155,19 @@ function drawGame() {
   byId("level").textContent = FOUNDER_LEVELS[game.founder].name;
   byId("odds-now").textContent = CHOICES.odds.find(([value]) => value === settings.odds)[1];
   byId("left").textContent = `${game.movesLeft} of ${game.totalMoves}`;
-  byId("terms").textContent = dealName(game.state.terms);
+  drawDeal(byId("deal"), game.state.terms);
   byId("turn").textContent = over ? "Game over" : yourTurn ? "Your move" : "Founder’s move";
 
-  const evaluationParts = {
-    number: byId("eval-number"), bar: byId("bar"), fill: byId("bar-investor"), meaning: byId("meaning"),
+  const scoreParts = {
+    section: byId("evaluation"), number: byId("eval-number"),
+    top: byId("bar-top"), bottom: byId("bar-bottom"), meaning: byId("meaning"),
   };
-  drawEvaluation(evaluationParts, game.state, scores, "investor");
-  drawBoard(byId("board"), game.state, {
+  drawScore(scoreParts, game.state, scores, "investor");
+  const bestMoves = ranked.filter(({ score }) => score === ranked[0].score).map(({ move }) => move);
+  drawTerms(byId("board"), game.state, {
     legal: yourTurn ? ranked.map((item) => item.move).filter((move) => move !== ACCEPT) : [],
-    bestMove: yourTurn && hintsOn ? ranked[0].move : null,
+    bestMoves: yourTurn && hintsOn ? bestMoves : [],
+    lastMove: game.history.at(-1)?.move,
     view: "investor",
     onMove: yourMove,
   });
@@ -171,10 +175,10 @@ function drawGame() {
 
   byId("coach").hidden = over;
   byId("hints-area").hidden = !hintsOn;
-  if (yourTurn) drawTopMoves(byId("hints"), ranked, scores, yourMove);
+  if (yourTurn) drawBestMoves(byId("hints"), ranked, scores, yourMove);
   else byId("hints").replaceChildren(element("li", "empty", "Hints return on your next move."));
 
-  drawMoveHistory(byId("history"), game.history, "None yet.", (entry) => entry.before.investorTurn);
+  drawHistory(byId("history"), game.history, "None yet.", (entry) => entry.before.investorTurn);
   byId("summary").hidden = !over;
   if (over) drawSummary();
 }

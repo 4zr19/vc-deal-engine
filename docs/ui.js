@@ -1,6 +1,6 @@
-// Drawing code shared by the Analysis and Practice tabs.
+// Words and controls shared by the Analysis and Practice tabs. The bar and deal terms are in board_view.js.
 
-import { ACCEPT, BASE_TERMS, OPTIONS, qualityLabel, scoreOf } from "./engine.js";
+import { ACCEPT, BASE_TERMS } from "./engine.js";
 
 export const TERM_NAMES = ["Pre-money", "Preference", "Participation"];
 const PARTICIPATION_NAMES = {
@@ -18,6 +18,12 @@ export function valueName(position, value) {
 export function moveName(move) {
   if (move === ACCEPT) return "Accept deal";
   return `${TERM_NAMES[move[0]]} ${valueName(...move)}`;
+}
+
+export function participationPhrase(value) {
+  if (value === "none") return "no participation";
+  if (value === "uncapped") return "uncapped participation";
+  return `participation with a ${valueName(2, value)}`;
 }
 
 export const sideName = (investorTurn) => (investorTurn ? "Investor" : "Founders");
@@ -53,103 +59,6 @@ export function drawChoiceGroup(container, name, options, selected, onChoose) {
     return button;
   });
   container.replaceChildren(...buttons);
-}
-
-export function drawEvaluation({ number, bar, fill, meaning }, state, scores, view) {
-  const value = evaluation(scoreOf(state, scores), scores);
-  const largest = Math.max(...Object.values(scores).map((s) => Math.abs(evaluation(s, scores))));
-  const investorShare = 50 + (50 * value) / largest;
-  number.textContent = signed(value);
-  bar.classList.toggle("flipped", view === "founders");
-  fill.style.height = `${investorShare}%`;
-
-  let text = "This is worth the same to the investor as the base deal.";
-  if (signed(value) !== "0.00") {
-    const amount = `$${Math.abs(value).toFixed(2)}M`;
-    const goodForInvestor = value > 0;
-    const goodForYou = goodForInvestor === (view === "investor");
-    text = `The investor averages ${amount} ${goodForInvestor ? "more" : "less"} than in the base deal. `
-      + `That's ${goodForYou ? "good" : "bad"} for you as ${view === "investor" ? "the investor" : "the founders"}.`;
-  }
-  meaning.textContent = text;
-}
-
-// legal lists the moves that can be clicked. bestMove is outlined, if there is one.
-export function drawBoard(container, state, { legal, bestMove, view, onMove }) {
-  const legalMoves = new Set(legal.map(String));
-  // Your own side sits at the bottom, as on a chess board.
-  const ranks = view === "investor" ? [0, 1, 2, 3, 4] : [4, 3, 2, 1, 0];
-  const sides = ["Founders’ side", "Investor’s side"];
-  if (view === "founders") sides.reverse();
-  const nodes = [element("div", "side-name", sides[0])];
-  nodes.push(...TERM_NAMES.map((name) => element("div", "column-name", name)));
-
-  ranks.forEach((rank, row) => {
-    OPTIONS.forEach((options, position) => {
-      const value = options[rank];
-      const move = [position, value];
-      const isCurrent = state.terms[position] === value;
-      const isUsed = state.used[position].includes(value) && !isCurrent;
-      const isLegal = legalMoves.has(String(move));
-      const isBest = String(move) === String(bestMove);
-
-      const square = element("button", "square", valueName(position, value));
-      square.type = "button";
-      square.dataset.key = `square-${move}`;
-      square.classList.toggle("dark", (row + position) % 2 === 1);
-      square.classList.toggle("current", isCurrent);
-      square.classList.toggle("used", isUsed);
-      square.classList.toggle("legal", isLegal);
-      square.classList.toggle("best", isBest);
-      square.disabled = !isLegal;
-
-      let status = "not available this turn";
-      if (isCurrent) status = "current value";
-      else if (isUsed) status = "already used";
-      else if (isBest) status = "best move";
-      else if (isLegal) status = "available";
-      square.setAttribute("aria-label", `${moveName(move)}, ${status}`);
-      square.addEventListener("click", () => onMove(move));
-      nodes.push(square);
-    });
-  });
-  nodes.push(element("div", "side-name", sides[1]));
-  container.replaceChildren(...nodes);
-}
-
-// The top 3 moves as buttons, with scores, labels and expected replies.
-export function drawTopMoves(container, ranked, scores, onMove) {
-  const items = ranked.slice(0, 3).map(({ score, move, reply }) => {
-    const label = qualityLabel(score, ranked[0].score);
-    const button = element("button", "move");
-    button.type = "button";
-    button.dataset.key = `move-${move}`;
-    button.append(
-      element("span", "move-name", moveName(move)),
-      element("span", "move-score", signed(evaluation(score, scores))),
-      element("span", `quality ${label}`, label),
-      element("span", "move-reply", reply ? `Expected reply: ${moveName(reply)}` : "No reply searched"),
-    );
-    button.addEventListener("click", () => onMove(move));
-    const item = element("li");
-    item.append(button);
-    return item;
-  });
-  container.replaceChildren(...items);
-}
-
-// Each entry is { before, move, label }. showLabel decides which moves get a label.
-export function drawMoveHistory(container, history, emptyText, showLabel = () => true) {
-  const items = history.map((entry) => {
-    const { before, move, label } = entry;
-    const item = element("li");
-    const from = move === ACCEPT ? "" : ` (was ${valueName(move[0], before.terms[move[0]])})`;
-    item.append(element("span", "", `${sideName(before.investorTurn)}: ${moveName(move)}${from}`));
-    if (showLabel(entry)) item.append(element("span", `quality ${label}`, label));
-    return item;
-  });
-  if (items.length === 0) items.push(element("li", "empty", emptyText));
-  container.replaceChildren(...items);
 }
 
 // Redrawing removes the focused button, so put keyboard focus back afterwards.

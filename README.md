@@ -28,7 +28,7 @@ These are results from a simple model, not facts about the market. See [Limitati
 2. **Exit simulator** (`simulator.py`): creates 100,000 random exits for each of three scenarios.
 3. **Deal table** (`deal_table.py`): scores 125 combinations of price, preference and participation on the same exits.
 4. **Negotiation engine** (`engine.py`): a two-player game searched with minimax and alpha-beta pruning.
-5. **Website** (`docs/`): runs the same search in the browser, with two tabs. **Analysis** is an interactive board for exploring moves, and **Practice** lets you negotiate as the investor against the engine. Below them, a chart shows when each term pays off, followed by plain-English definitions.
+5. **Website** (`docs/`): runs the same search in the browser, with two tabs. **Analysis** lets you explore moves one deal term at a time, and **Practice** lets you negotiate as the investor against the engine. Below them, a chart shows when each term pays off, followed by plain-English definitions.
 
 `memo_numbers.py` prints the results quoted above.
 

@@ -1,11 +1,10 @@
 // Loads the scores, switches tabs and runs the Analysis tab.
-// The rules and search live in engine.js, and shared drawing code in ui.js.
+// The rules and search live in engine.js, and shared drawing code in board_view.js and ui.js.
 
 import { ACCEPT, legalMoves, play, qualityLabel, rankMoves, scenarioScores, start } from "./engine.js";
 import { startPractice } from "./practice_tab.js";
-import {
-  drawBoard, drawChoiceGroup, drawEvaluation, drawMoveHistory, drawTopMoves, keepFocus, sideName,
-} from "./ui.js";
+import { drawBestMoves, drawDeal, drawHistory, drawScore, drawTerms } from "./board_view.js";
+import { drawChoiceGroup, keepFocus, sideName } from "./ui.js";
 
 const CHOICES = {
   scenario: [["pessimistic", "Pessimistic"], ["normal", "Normal"], ["optimistic", "Optimistic"]],
@@ -68,20 +67,30 @@ function draw() {
   for (const [name, options] of Object.entries(CHOICES)) {
     drawChoiceGroup(byId(name), name, options, settings[name], (value) => choose(name, value));
   }
-  const evaluationParts = {
-    number: byId("eval-number"), bar: byId("bar"), fill: byId("bar-investor"), meaning: byId("meaning"),
+  const scoreParts = {
+    section: byId("evaluation"), number: byId("eval-number"),
+    top: byId("bar-top"), bottom: byId("bar-bottom"), meaning: byId("meaning"),
   };
-  drawEvaluation(evaluationParts, state, scores, settings.view);
-  drawBoard(byId("board"), state, {
-    legal: legalMoves(state, scores), bestMove: ranked[0]?.move, view: settings.view, onMove: makeMove,
+  drawScore(scoreParts, state, scores, settings.view);
+  drawDeal(byId("deal"), state.terms);
+  const bestMoves = ranked.filter(({ score }) => score === ranked[0].score).map(({ move }) => move);
+  drawTerms(byId("board"), state, {
+    legal: legalMoves(state, scores),
+    bestMoves,
+    lastMove: history.at(-1)?.move, view: settings.view, onMove: makeMove,
   });
-  drawTopMoves(byId("moves"), ranked, scores, makeMove);
-  drawMoveHistory(byId("history"), history, "None yet. Pick a square or a top move.");
+  drawBestMoves(byId("moves"), ranked, scores, makeMove);
+  drawHistory(byId("history"), history, "None yet. Open a term to change it, or pick a best move.");
 
   const turns = settings.depth === "1" ? "this turn" : `${settings.depth} turns of best play`;
+  byId("moves-title").textContent = state.signed
+    ? "What next?" : `Best moves for the ${sideName(state.investorTurn).toLowerCase()}`;
   byId("moves-hint").textContent = state.signed
     ? "The deal is signed. Undo to explore another line, or reset to start again."
-    : `Scores are after ${turns}. Plus favors the investor, minus favors the founders.`;
+    : `Expected after ${turns}, compared with the base deal.`
+      + (bestMoves.length > 3 ? ` ${bestMoves.length} moves tie for best.` : "");
+  byId("analysis-panel").classList.remove("waiting");
+  byId("analysis-panel").classList.toggle("signed", state.signed);
 
   let turn = `${sideName(state.investorTurn)} to move`;
   if (state.signed) turn = "Deal signed";
@@ -89,9 +98,16 @@ function draw() {
   byId("turn").textContent = turn;
   byId("accept").disabled = state.signed;
   byId("undo").disabled = history.length === 0;
+  byId("reset").disabled = false;
 }
 
-const render = () => keepFocus(byId("analysis-panel"), draw);
+function render() {
+  const panel = byId("analysis-panel");
+  const hadFocus = panel.contains(document.activeElement);
+  keepFocus(panel, draw);
+  // A played value can't be focused again, so keyboard users continue from the heading.
+  if (hadFocus && !panel.contains(document.activeElement)) byId("turn").focus({ preventScroll: true });
+}
 
 // ---------- Tabs ----------
 
@@ -122,6 +138,7 @@ for (const tab of TABS) {
 byId("accept").addEventListener("click", () => makeMove(ACCEPT));
 byId("undo").addEventListener("click", undo);
 byId("reset").addEventListener("click", reset);
+byId("retry").addEventListener("click", () => location.reload());
 
 try {
   const response = await fetch("deal_scores.json");
@@ -132,6 +149,9 @@ try {
 } catch (error) {
   console.error(error);
   const message = "Couldn't load the deal scores. Refresh the page to try again.";
-  byId("turn").textContent = message;
+  byId("turn").textContent = "Couldn’t load the deal scores";
+  byId("meaning").textContent = "Check your connection, then try again.";
+  byId("analysis-panel").classList.add("failed");
+  byId("retry").hidden = false;
   byId("practice-note").textContent = message;
 }
