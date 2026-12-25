@@ -2,6 +2,8 @@
 
 **When do deal terms actually matter to a VC?**
 
+**[Try the live site](https://4zr19.github.io/vc-deal-engine/)**
+
 VC Deal Engine treats a venture deal like a chess position. It works out what each deal term is worth to the investor, then searches ahead to suggest what to negotiate next.
 
 **Status:** work in progress. The calculator, simulator, negotiation engine and website all work.
@@ -92,7 +94,7 @@ python payout_curves.py    # rebuild the data for the website chart
 python memo_numbers.py     # print the main results
 ```
 
-To open the website, run this and go to http://localhost:8000:
+To run the website on your own computer, use this and go to http://localhost:8000:
 
 ```
 python -m http.server 8000 --directory docs
