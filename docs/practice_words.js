@@ -101,18 +101,36 @@ export function statusItems(game, solved, odds, config) {
     ["Exit odds", labelOf(ODDS, odds)],
     [shared ? `${capitalize(SIDE_NAMES[view])}’s walk-away value` : "Your walk-away value",
       ownScore(solved, solved.walkAway, view)],
-    ["Time cost so far", timeCostSoFar(game, solved, config)],
+    ["Time cost so far", timeCostSoFar(game, solved, config, view)],
   );
   return items;
+}
+
+// The same facts for the Analysis tab, where the other choices are already on screen.
+export function analysisStatus(game, solved, config, view) {
+  return [
+    ["Turn", String(game.turn)],
+    [`${capitalize(SIDE_NAMES[view])}’s walk-away value`, ownScore(solved, solved.walkAway, view)],
+    ["Time cost so far", timeCostSoFar(game, solved, config, view)],
+  ];
+}
+
+// What one side would get by signing now, for the big number and the bar.
+export function signingNow(game, solved, side) {
+  return {
+    side,
+    value: (solved.payouts(game.state)[side] - solved.base[side]) / 1e6,
+    note: changesMade(game.state) > 0 ? ", after the time cost" : "",
+  };
 }
 
 const timeCostOf = (game, solved, side) =>
   solved.payoutsBeforeTimeCost(game.state)[side] - solved.payouts(game.state)[side];
 
-function timeCostSoFar(game, solved, config) {
+function timeCostSoFar(game, solved, config, view) {
   const changes = changesMade(game.state);
   if (changes === 0) return "0%";
-  return `${percent(changes * config.time_cost_per_change)} (${millions(timeCostOf(game, solved, viewSide(game)))})`;
+  return `${percent(changes * config.time_cost_per_change)} (${millions(timeCostOf(game, solved, view))})`;
 }
 
 // One plain-English sentence about the latest move.
@@ -141,8 +159,10 @@ export function explainMove(game, solved) {
   return `${sentence}. With the time cost, that lowers your average payout by ${millions(drop)}.`;
 }
 
+export const NOT_SIGNED = "This deal was not signed. It was the last offer on the table.";
+
 export function hintNote(game, config) {
-  if (!game.hidden) return "Your payout compared with the base deal, if both sides play their best from here.";
+  if (!game.hidden) return "The best option for each term. Scores are your payout compared with the base deal, if both sides play their best from here.";
   const share = percent(config.founder_situations[game.assumed].walk_away_share);
   return `These are estimates. The founder’s limit is hidden, so they assume it walks away with ${share} of its base-deal payout.`;
 }

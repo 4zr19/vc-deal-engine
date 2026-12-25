@@ -29,23 +29,15 @@ These are results from a simple model, not facts about the market. See [Limitati
 1. **Payout calculator** (`payout.py`): splits one exit between the investor and the founders.
 2. **Exit simulator** (`simulator.py`): creates 100,000 random exits for each of three scenarios.
 3. **Deal table** (`deal_table.py`): scores 125 combinations of price, preference and participation on the same exits.
-4. **Analysis engine** (`engine.py`): a two-player game searched a few turns ahead with minimax and alpha-beta pruning.
-5. **Practice engine** (`full_game.py`): solves a whole negotiation, including walking away, by working backward from the end.
-6. **Website** (`docs/`): runs both engines in the browser, with two tabs. **Analysis** lets you explore moves one deal term at a time, and **Practice** lets you negotiate as either side, or against a friend. Below them, a chart shows when each term pays off, followed by plain-English definitions.
+4. **Main engine** (`full_game.py`): solves a whole negotiation, including walking away, by working backward from the end. Both website tabs use it.
+5. **Chess-style search** (`engine.py`): an optional second engine for simpler rules. It looks a few turns ahead with minimax and alpha-beta pruning.
+6. **Website** (`docs/`): runs both engines in the browser, with two tabs. **Analysis** lets you explore any deal and see the best moves, and **Practice** lets you negotiate as either side, or against a friend. The same deal gets the same advice in both. Below them, a chart shows when each term pays off, followed by plain-English definitions.
 
 `memo_numbers.py` prints the results quoted above.
 
-### Analysis rules
+### The rules
 
-- The investor wants a higher score and the founders want a lower one.
-- On each turn, a side changes one term or accepts the current deal.
-- A term can never return to a value it has already had.
-- A change must help the side making it.
-- The deal is signed when both sides accept in a row, or when no changes are left.
-
-### Practice rules
-
-Play as the VC investor, the founder, or both on one device. The VC moves first from the base deal. On each turn, a player changes one term, accepts the deal, or walks away.
+Both tabs follow the same rules. On each turn, a side changes one term, accepts the deal, or walks away. In Practice, you play as the VC investor, the founder, or both on one device, and the VC moves first from the base deal. In Analysis, you make every move for both sides, and either side can go first.
 
 - **Accepting** signs the deal at once. Both sides get their average payout from it. The founders' payout is the average exit minus the investor's payout.
 - **Walking away** ends the game with no deal. Each side gets a share of its own base-deal payout: 90% for the VC, and 80% to 97% for the founder, depending on the situation you choose.
@@ -79,17 +71,30 @@ With real exit odds, best play is usually short: the VC asks for one change and 
 
 **The walk-away shares, the 1% time cost and the levels are game assumptions that we chose, not real-world data.** They are all in `docs/practice_config.json`, which Python and the website share. If you change one, update the matching check in `test_full_game.py` too. The file also has a 20-turn cap, which only guards against bugs.
 
+**Move labels** come from the unrounded scores: Best, Good (up to $0.10M worse than the best move), Mistake (up to $0.50M) and Blunder. If two rounded scores would seem to disagree with a label, the list shows more decimals.
+
+**Open in Analysis**, at the end of a Practice game, keeps the exit odds, founder's situation, turn, time cost and used values. It opens just before the final move, so you can try something else.
+
+### Chess-style search
+
+This is a switch in Analysis, off by default. It was the first version of the engine, and it plays by simpler rules, so its advice can differ:
+
+- Both sides must accept in a row, nobody can walk away, and changes cost nothing.
+- It looks 1, 3 or 5 turns ahead instead of solving the whole negotiation.
+- The investor wants a higher score and the founders want a lower one.
+- As in the main rules, a term can never return to a value it has already had, and a change must help the side making it.
+
 ## How to run it
 
-You need [Python](https://www.python.org/downloads/). It was built and tested with Python 3.14, and there are no packages to install. The website and Practice tests also need [Node.js](https://nodejs.org); they are skipped if it is missing.
+You need [Python](https://www.python.org/downloads/). It was built and tested with Python 3.14, and there are no packages to install. The website tests also need [Node.js](https://nodejs.org); they are skipped if it is missing.
 
 ```
 python -m unittest -v      # run all the tests
 python payout.py           # payouts for one deal
 python simulator.py        # results for each exit scenario
 python deal_table.py       # score all 125 deals again
-python engine.py           # compare search methods and depths
-python full_game.py        # best play in Practice for each scenario and situation
+python full_game.py        # best play for each scenario and founder situation
+python engine.py           # Chess-style search: compare methods and depths
 python payout_curves.py    # rebuild the data for the website chart
 python memo_numbers.py     # print the main results
 ```
@@ -128,7 +133,7 @@ The real deals had many sizes and terms, so these are sale prices that fit the r
 - A maximum exit of $5B, which is a 500x return on the base deal.
 - Exits are chosen so that the base deal reproduces the published returns.
 - The cut-offs for move labels on the website: $0.10M and $0.50M.
-- The walk-away values, time cost and engine levels in the Practice tab. These are game assumptions.
+- The walk-away values, time cost and engine levels. These are game assumptions.
 
 The simulated results for the base deal are:
 
@@ -142,10 +147,10 @@ The chance of losing money is an input taken from the assumptions above, not a f
 
 ## Limitations
 
-- **Money only.** The model leaves out founder trust, control terms, later rounds and company selection. In Practice, a competing offer only raises the founder's walk-away value.
+- **Money only.** The model leaves out founder trust, control terms, later rounds and company selection. A competing offer only raises the founder's walk-away value.
 - **One investor and one round.** There is no option pool, debt, fees or dilution.
-- **Timing is ignored.** A payout in ten years counts the same as one today. The 1% time cost in Practice is a game rule, not an estimate of what delay really costs.
+- **Timing is ignored.** A payout in ten years counts the same as one today. The 1% time cost is a game rule, not an estimate of what delay really costs.
 - **The data is not an exact match.** It covers all stages, ends in 2018, and already reflects real deal terms and dilution.
-- **Small exits are uncertain.** The share of exits between $2M and $10M comes from our assumption, and it affects how preferences and caps compare.
+- **Small exits are uncertain.** The published chart says how many deals returned 1x to 3x, but not how many returned exactly 1x. Our assumption that smaller exits are more likely puts 10.7% of normal exits between $2M and $10M. Spreading that range evenly instead would give 5.1%. In the normal scenario, a 2x preference would then be worth +$0.15M instead of +$0.21M, uncapped participation +$0.53M instead of +$0.47M, and a $6M pre-money +$1.24M instead of +$1.18M. The order stays the same.
 - **Averages depend on rare wins.** Even with 100,000 exits, the normal average multiple could be off by about 0.07x from random sampling alone.
-- **The last turn is an advantage in Analysis.** Scores change with search depth, so they do not predict the final deal.
+- **Scores are not a forecast.** They assume that both sides know the odds and play perfectly. In the Chess-style search, whoever has the last turn also looks stronger, so scores change with search depth.

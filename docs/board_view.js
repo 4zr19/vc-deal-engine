@@ -1,6 +1,6 @@
 // Draws the bar, deal terms and move lists for both tabs. It only displays what engine.js decides.
 
-import { OPTIONS, qualityLabel, scoreOf } from "./engine.js";
+import { OPTIONS, scoreOf } from "./engine.js";
 import { closeMenu, setOpen } from "./dropdown.js";
 import {
   TERM_NAMES, dollars, element, evaluation, moveName, participationPhrase, sideName, signed, valueName,
@@ -28,8 +28,9 @@ function explained(text, key) {
 }
 
 // parts: { section, number, top, bottom, meaning }
-// view is the side at the bottom of the bar. In Practice, own is { side, value, note }:
-// what that side would get by signing now, compared with the base deal in $ millions.
+// view is the side at the bottom of the bar. own is { side, value, note }: what that
+// side would get by signing now, compared with the base deal in $ millions. Without it, the
+// score is the investor's, as in the Chess-style search.
 export function drawScore(parts, state, scores, view, own = null) {
   const payee = own?.side ?? "investor";
   // The bar needs the change from the investor's side. For the founders it is the opposite.
@@ -139,24 +140,30 @@ export function drawTerms(container, state, { legal, bestMoves, lastMove, view, 
   }));
 }
 
-// Moves as rows, best first, with lined-up scores, labels and expected replies.
-// Scores are shown compared with baseScore. note replaces the reply when there isn't one.
-// A row with several tied moves opens that term's menu, so you can choose between them.
-export function drawBestMoves(container, rows, baseScore, onMove) {
-  container.replaceChildren(...rows.map(({ score, move, name = moveName(move), reply, note, opensTerm }) => {
+// rows comes from best_moves.js. A row with tied moves opens that term's menu, so you
+// can choose between them (see dropdown.js).
+export function drawBestMoves(container, rows, onMove) {
+  container.replaceChildren(...rows.map(({ name, move, score, detail, label, tied }) => {
     const button = element("button", "move");
     button.type = "button";
     button.dataset.key = `move-${move}`;
     button.append(
-      element("span", "move-name", name),
-      element("span", "move-score", dollars((score - baseScore) / 1e6)),
-      element("span", "move-reply", reply ? `Then expect ${moveName(reply)}` : note ?? "No reply searched"),
-      qualityMark(qualityLabel(score, rows[0].score)),
+      element("span", "move-name", name), element("span", "move-score", score),
+      element("span", "move-reply", detail), qualityMark(label),
     );
-    if (opensTerm === undefined) button.addEventListener("click", () => onMove(move));
-    else button.dataset.opensTerm = opensTerm; // see dropdown.js
+    if (tied) button.dataset.opensTerm = move[0];
+    else button.addEventListener("click", () => onMove(move));
     const item = element("li");
     item.append(button);
+    return item;
+  }));
+}
+
+// Facts above the board, as [name, value] pairs.
+export function drawStatus(container, items) {
+  container.replaceChildren(...items.map(([name, value]) => {
+    const item = element("div");
+    item.append(element("dt", "", name), element("dd", "", value));
     return item;
   }));
 }

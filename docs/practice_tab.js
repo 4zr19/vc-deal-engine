@@ -3,12 +3,15 @@
 
 import { scenarioScores } from "./engine.js";
 import {
-  ACCEPT, WALK, bestLine, canShowHints, canShowLabel, changedBestMoves, changesMade,
-  chooseEngineMove, isEngineTurn, isOver, makeMove, newGame, otherSide, pickSituation, rankMoves,
-  sideOf, solveSituations, summarize, viewSide,
+  ACCEPT, WALK, bestLine, canShowHints, canShowLabel, changedBestMoves, chooseEngineMove,
+  isEngineTurn, isOver, makeMove, newGame, otherSide, pickSituation, rankMoves, sideOf, summarize,
+  viewSide,
 } from "./practice.js";
 import * as words from "./practice_words.js";
-import { drawBestMoves, drawDeal, drawHistory, drawScore, drawTerms } from "./board_view.js";
+import { fullGameRows } from "./best_moves.js";
+import {
+  drawBestMoves, drawDeal, drawHistory, drawScore, drawStatus, drawTerms,
+} from "./board_view.js";
 import { drawChoiceGroup, element, keepFocus, moveName } from "./ui.js";
 
 const { ODDS, ROLES, SIDE_NAMES, capitalize, ownScore } = words;
@@ -20,6 +23,7 @@ const settings = {
 const byId = (id) => document.getElementById(`practice-${id}`);
 let table = null;
 let config = null;
+let solve = null; // solves one exit scenario, shared with the Analysis tab
 let openInAnalysis = null;
 let scores = null;
 let solutions = null; // the whole game, solved for each founder situation
@@ -36,7 +40,7 @@ const hidesLimit = () => settings.role === "investor" && settings.hideLimit;
 function startGame() {
   clearTimeout(engineTimer);
   scores = scenarioScores(table, settings.odds);
-  solutions = solveSituations(scores, table.average_exit[settings.odds], config);
+  solutions = solve(settings.odds);
   game = hidesLimit()
     ? newGame(settings.role, settings.level, pickSituation(config), config.default_situation)
     : newGame(settings.role, settings.level, settings.situation);
@@ -162,7 +166,6 @@ function drawSummary() {
   byId("summary-details").replaceChildren(...details);
   byId("tougher").hidden = failed || shared || game.level === levels().at(-1);
   byId("open").hidden = failed;
-  byId("open-note").hidden = failed;
 }
 
 function drawGame() {
@@ -175,11 +178,7 @@ function drawGame() {
 
   const solved = solutions[game.assumed]; // nothing on screen uses the real limit until the end
 
-  byId("status").replaceChildren(...words.statusItems(game, solved, settings.odds, config).map(([name, value]) => {
-    const item = element("div");
-    item.append(element("dt", "", name), element("dd", "", value));
-    return item;
-  }));
+  drawStatus(byId("status"), words.statusItems(game, solved, settings.odds, config));
   byId("turn").textContent = words.turnTitle(game);
   drawDeal(byId("deal"), game.state.terms);
 
@@ -187,13 +186,9 @@ function drawGame() {
     section: byId("evaluation"), number: byId("eval-number"),
     top: byId("bar-top"), bottom: byId("bar-bottom"), meaning: byId("meaning"),
   };
-  drawScore(scoreParts, game.state, scores, view, {
-    side: view,
-    value: (solved.payouts(game.state)[view] - solved.base[view]) / 1e6,
-    note: changesMade(game.state) > 0 ? ", after the time cost" : "",
-  });
+  drawScore(scoreParts, game.state, scores, view, words.signingNow(game, solved, view));
   if (over && game.outcome.kind !== "signed") {
-    byId("meaning").textContent = "This deal was not signed. It was the last offer on the table.";
+    byId("meaning").textContent = words.NOT_SIGNED;
   }
 
   const best = ranked.filter((item) => item.payouts[side] === ranked[0].payouts[side]);
@@ -211,9 +206,7 @@ function drawGame() {
   byId("hints-area").hidden = !byId("hints-on").checked;
   byId("hints-note").textContent = words.hintNote(game, config);
   if (showHints) {
-    const notes = { [ACCEPT]: "Signs the deal now", [WALK]: "Ends with no deal" };
-    const hints = ranked.slice(0, 3).map((item) => ({ ...item, score: item.payouts[side], note: notes[item.move] }));
-    drawBestMoves(byId("hints"), hints, solved.base[side], playMove);
+    drawBestMoves(byId("hints"), fullGameRows(game.state, ranked, solved.base), playMove);
   } else {
     byId("hints").replaceChildren(element("li", "empty", "Hints return on your next move."));
   }
@@ -239,9 +232,10 @@ const render = () => keepFocus(byId("panel-content"), draw);
 
 // ---------- Start ----------
 
-export function startPractice(loadedTable, loadedConfig, showInAnalysis) {
+export function startPractice(loadedTable, loadedConfig, sharedSolver, showInAnalysis) {
   table = loadedTable;
   config = loadedConfig;
+  solve = sharedSolver;
   openInAnalysis = showInAnalysis;
   settings.situation = config.default_situation;
   byId("start").addEventListener("click", startGame);
@@ -258,7 +252,7 @@ export function startPractice(loadedTable, loadedConfig, showInAnalysis) {
     settings.level = levels()[levels().indexOf(game.level) + 1];
     startGame();
   });
-  byId("open").addEventListener("click", () => openInAnalysis(game.state.terms, settings.odds));
+  byId("open").addEventListener("click", () => openInAnalysis(game, settings.odds));
   byId("start").disabled = false;
   byId("loading").hidden = true;
   render();

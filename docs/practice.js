@@ -1,7 +1,7 @@
 // Rules for a Practice game. There is no page code here, so test_practice.py can
 // check it with Node.js. The settings come from practice_config.json.
 
-import { ACCEPT, play, qualityLabel, start } from "./engine.js";
+import { ACCEPT, play, qualityLabel, scenarioScores, start } from "./engine.js";
 import { WALK, changesMade, createFullGame, otherSide, sideOf } from "./full_game.js";
 
 const SIDES = ["investor", "founders"];
@@ -12,6 +12,16 @@ export function solveSituations(scores, averageExit, config) {
     const shares = { investor: config.investor_walk_away_share, founders: situation.walk_away_share };
     return [key, createFullGame(scores, averageExit, shares, config.time_cost_per_change)];
   }));
+}
+
+// Solves each scenario once, the first time it is needed, for both tabs.
+export function createSolver(table, config) {
+  const saved = {};
+  return (scenario) => {
+    saved[scenario] ??= solveSituations(
+      scenarioScores(table, scenario), table.average_exit[scenario], config);
+    return saved[scenario];
+  };
 }
 
 export function pickSituation(config, random = Math.random) {

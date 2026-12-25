@@ -24,6 +24,7 @@
   <main>
     <div id="analysis-panel" class="waiting" role="tabpanel" aria-labelledby="analysis-tab">
     <p class="key-finding">Preferences matter most in small exits. Price matters most in big ones. <a href="#payoff">See the chart</a></p>
+    <dl class="status" id="status"></dl>
     <div class="play">
       <section class="evaluation" id="evaluation" aria-label="Score of the current deal">
         <p class="score"><output id="eval-number">…</output> <button type="button" class="explained" data-explain="base-deal">vs base deal</button></p>
@@ -41,6 +42,7 @@
         <p class="meaning" id="meaning"></p>
         <div class="buttons">
           <button type="button" class="primary" id="accept" disabled>Accept deal</button>
+          <button type="button" id="walk" disabled>Walk away</button>
           <button type="button" id="undo" disabled>Undo</button>
           <button type="button" id="reset" disabled>Reset</button>
           <button type="button" id="retry" hidden>Try again</button>
@@ -61,6 +63,10 @@
         <legend>Exit scenario</legend>
         <div class="choices" id="scenario"></div>
       </fieldset>
+      <fieldset class="stacks" id="situation-group">
+        <legend>Founder’s situation</legend>
+        <div class="choices" id="situation"></div>
+      </fieldset>
       <fieldset>
         <legend>View as</legend>
         <div class="choices" id="view"></div>
@@ -69,7 +75,12 @@
         <legend>First to move (restarts)</legend>
         <div class="choices" id="first"></div>
       </fieldset>
-      <fieldset>
+      <fieldset class="chess">
+        <legend>Another way to search</legend>
+        <label class="switch"><input type="checkbox" id="chess" autocomplete="off"> Chess-style search</label>
+        <p class="hint">Looks a few turns ahead under simpler rules: both sides must accept, nobody can walk away, and changes cost nothing.</p>
+      </fieldset>
+      <fieldset id="depth-group" hidden>
         <legend>Turns to look ahead</legend>
         <div class="choices" id="depth"></div>
       </fieldset>
@@ -86,7 +97,7 @@
               <legend>Play as</legend>
               <div class="choices" id="practice-role"></div>
             </fieldset>
-            <fieldset class="situation">
+            <fieldset class="situation stacks">
               <legend id="practice-situation-title">Founder’s situation</legend>
               <div class="choices" id="practice-situation"></div>
               <p id="practice-story" aria-live="polite"></p>
@@ -147,7 +158,6 @@
                   <button type="button" id="practice-tougher">Try a tougher opponent</button>
                   <button type="button" id="practice-open">Open in Analysis</button>
                 </div>
-                <p class="hint" id="practice-open-note">Analysis plays by different rules: both sides must accept, nobody can walk away, changes cost nothing, and it looks only a few turns ahead. Its advice can differ.</p>
               </div>
 
               <div id="practice-coach">
@@ -232,19 +242,19 @@
         </div>
         <div>
           <dt>The score</dt>
-          <dd>$0.00M is the base deal. +$1.00M means the investor averages $1M more than that across 100,000 simulated exits, and −$1.00M means $1M less. The notches on the bar mark the base deal.</dd>
+          <dd>$0.00M is the base deal. +$1.00M means that side averages $1M more than that across 100,000 simulated exits, and −$1.00M means $1M less. Time costs are included. The notches on the bar mark the base deal.</dd>
         </div>
         <div>
           <dt>Move labels</dt>
-          <dd>Compared with the best move: good (!) is within $0.10M, a mistake (?) is within $0.50M, and a blunder (??) is worse. These cut-offs are our own choice.</dd>
+          <dd>Compared with the best move: good (!) is within $0.10M, a mistake (?) is within $0.50M, and a blunder (??) is worse. These cut-offs are our own choice. Labels use the unrounded scores, so a list shows extra decimals when two scores would look too alike.</dd>
         </div>
         <div>
-          <dt>Analysis and Practice</dt>
-          <dd>In Analysis, the deal is signed when both sides accept in a row, and nobody can walk away. In Practice, one acceptance signs it. If either side walks away, there is no deal, and each side gets a set share of its own base-deal payout. The founder’s share depends on the situation you choose. Each term change also lowers both sides’ payouts from the final deal. Those percentages are game assumptions, not real-world data.</dd>
+          <dt>The rules</dt>
+          <dd>Both tabs use the same rules. One acceptance signs the deal. If either side walks away, there is no deal, and each side gets a set share of its own base-deal payout. The founder’s share depends on the situation you choose. Each term change also lowers both sides’ payouts from the final deal. Those percentages are game assumptions, not real-world data.</dd>
         </div>
         <div>
           <dt>Limits</dt>
-          <dd>In Analysis, whoever has the last turn looks stronger, so a score is not a forecast of the final deal. The model counts money only: no trust, control terms or later rounds. In Practice, another offer only raises the founder’s walk-away value.</dd>
+          <dd>Scores assume that both sides know the odds and play perfectly, so they are not a forecast of a real deal. The model counts money only: no trust, control terms or later rounds. Another offer only raises the founder’s walk-away value. In the Chess-style search, whoever has the last turn also looks stronger.</dd>
         </div>
         <div>
           <dt>Data</dt>

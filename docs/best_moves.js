@@ -1,9 +1,10 @@
-// Turns the ranked moves into one line per deal term, for the Analysis tab.
-// It only groups what the engine already ranked. There is no page code here,
-// so test_best_moves.py can check it.
+// The list of best moves shown in both tabs: one line per deal term, with a score and a
+// label. It only describes what the engines already ranked. There is no page code here,
+// so test_best_moves.py and test_tabs_agree.py can check it.
 
-import { ACCEPT, OPTIONS } from "./engine.js";
-import { TERM_NAMES, moveName, valueName } from "./ui.js";
+import { ACCEPT, OPTIONS, qualityLabel } from "./engine.js";
+import { WALK, sideOf } from "./full_game.js";
+import { TERM_NAMES, dollars, moveName, valueName } from "./ui.js";
 
 // Where a value sits in its term, from lowest to highest. Prices are stored highest first.
 function height(term, value) {
@@ -29,14 +30,14 @@ function nameValues(term, tied, available, current) {
   return `${names.slice(0, -1).join(", ")} or ${names.at(-1)}`;
 }
 
-// The best option for each term, best first. ranked comes from rankMoves in engine.js.
-// Accepting is only listed when it is a best move. Each line is { name, score, reply, moves }.
+// The best option for each term, best first. ranked lists every legal move, best first.
+// Accepting and walking away are only listed when they are a best move. Each line is { name, score, reply, moves }.
 export function bestByTerm(ranked, terms) {
   const lines = [];
   const listed = new Set();
   for (const { move, score, reply } of ranked) {
-    if (move === ACCEPT) {
-      if (score === ranked[0].score) lines.push({ name: moveName(ACCEPT), score, reply, moves: [ACCEPT] });
+    if (move === ACCEPT || move === WALK) {
+      if (score === ranked[0].score) lines.push({ name: moveName(move), score, reply, moves: [move] });
       continue;
     }
     const [term] = move;
@@ -49,4 +50,48 @@ export function bestByTerm(ranked, terms) {
     lines.push({ name: `${TERM_NAMES[term]}: ${values}`, score, reply, moves: tied });
   }
   return lines;
+}
+
+// Label a move from the unrounded scores, in dollars. Differences too small to be money
+// (under a hundredth of a cent) are only how computers store decimals, so they are ignored.
+export function moveLabel(score, bestScore) {
+  return qualityLabel(Math.round((score - bestScore) * 1e4) / 1e4, 0);
+}
+
+// Scores are shown in $ millions with 2 decimals. If two of them would then seem to
+// disagree with a label, show the whole list with as many decimals as it takes.
+function decimalsNeeded(lines, baseScore) {
+  const best = lines[0].score;
+  const shown = (score, digits) => Number(((score - baseScore) / 1e6).toFixed(digits)) * 1e6;
+  const agrees = (digits) => lines.every(({ score }) =>
+    moveLabel(shown(score, digits), shown(best, digits)) === moveLabel(score, best));
+  let digits = 2;
+  while (digits < 8 && !agrees(digits)) digits += 1; // 8 decimals of $1M is one cent
+  return digits;
+}
+
+// The lines as they appear on screen. endings says what a move does when it has no reply.
+export function moveRows(ranked, terms, baseScore, endings = {}) {
+  const lines = bestByTerm(ranked, terms);
+  if (lines.length === 0) return [];
+  const digits = decimalsNeeded(lines, baseScore);
+  return lines.map(({ name, score, reply, moves }) => {
+    const [move] = moves;
+    let detail = reply ? `Then expect ${moveName(reply)}` : endings[move] ?? "No reply searched";
+    if (moves.length > 1) detail = `${moves.length} choices tie. Pick one.`;
+    return {
+      name, move, detail, tied: moves.length > 1,
+      score: dollars((score - baseScore) / 1e6, digits), label: moveLabel(score, lines[0].score),
+    };
+  });
+}
+
+// The rows for a position in the full game. ranked and base come from full_game.js.
+// Scores are the payout of the side to move.
+export function fullGameRows(state, ranked, base) {
+  const side = sideOf(state);
+  const own = ranked.map((option) => ({ ...option, score: option.payouts[side] }));
+  return moveRows(own, state.terms, base[side], {
+    [ACCEPT]: "Signs the deal now", [WALK]: "Ends with no deal",
+  });
 }

@@ -35,16 +35,16 @@ export function evaluation(score, scores) {
   return (score - scores[BASE_TERMS.join("|")]) / 1e6;
 }
 
-export function signed(number) {
-  const text = Math.abs(number).toFixed(2);
-  if (text === "0.00") return text;
+export function signed(number, digits = 2) {
+  const text = Math.abs(number).toFixed(digits);
+  if (Number(text) === 0) return text;
   return (number > 0 ? "+" : "−") + text;
 }
 
 // A difference in $ millions as dollars: 0.47 becomes "+$0.47M".
-export function dollars(number) {
-  const text = signed(number);
-  return text === "0.00" ? "$0.00M" : `${text[0]}$${text.slice(1)}M`;
+export function dollars(number, digits = 2) {
+  const text = signed(number, digits);
+  return Number(text) === 0 ? `$${text}M` : `${text[0]}$${text.slice(1)}M`;
 }
 
 // ---------- Page elements ----------

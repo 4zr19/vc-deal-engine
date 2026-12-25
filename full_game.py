@@ -1,4 +1,4 @@
-"""Practice engine: solve the whole negotiation by working backward from the end.
+"""Main engine: solve the whole negotiation by working backward from the end.
 
 RULES
 - On your turn, change ONE term, accept the current deal, or walk away.
@@ -15,7 +15,7 @@ Each side wants the highest payout FOR ITSELF. Walking away can leave both sides
 worse off, so hurting the other side is not the same as helping yourself.
 
 The shares and the 1% are game assumptions, kept in docs/practice_config.json.
-The Analysis tab uses engine.py instead, which looks a few turns ahead.
+Both website tabs use these rules. The optional Chess-style search uses engine.py.
 """
 
 import json
@@ -122,7 +122,7 @@ def scenario_game(scenario, situation=None):
 
 
 if __name__ == "__main__":
-    print("Best play in Practice, compared with the base deal, in $ millions")
+    print("Best play, compared with the base deal, in $ millions")
     for scenario in SCENARIOS:
         for situation, details in load_settings()["founder_situations"].items():
             game = scenario_game(scenario, situation)
