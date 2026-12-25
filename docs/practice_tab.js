@@ -1,92 +1,46 @@
-// Draws the Practice tab and responds to clicks. The game rules live in practice.js.
+// Draws the Practice tab and responds to clicks. The game rules live in practice.js,
+// and the sentences in practice_words.js.
 
 import { scenarioScores } from "./engine.js";
-import { createFullGame } from "./full_game.js";
 import {
-  ACCEPT, WALK, bestLine, canShowHints, canShowLabel, chooseEngineMove, isEngineTurn, isOver,
-  makeMove, newGame, otherSide, sideOf, summarize, viewSide,
+  ACCEPT, WALK, bestLine, canShowHints, canShowLabel, changedBestMoves, changesMade,
+  chooseEngineMove, isEngineTurn, isOver, makeMove, newGame, otherSide, pickSituation, rankMoves,
+  sideOf, solveSituations, summarize, viewSide,
 } from "./practice.js";
-import {
-  dollars, drawBestMoves, drawDeal, drawHistory, drawScore, drawTerms,
-} from "./board_view.js";
-import {
-  drawChoiceGroup, element, keepFocus, moveName, participationPhrase, valueName,
-} from "./ui.js";
+import * as words from "./practice_words.js";
+import { drawBestMoves, drawDeal, drawHistory, drawScore, drawTerms } from "./board_view.js";
+import { drawChoiceGroup, element, keepFocus, moveName } from "./ui.js";
 
-const ROLES = [["investor", "VC investor"], ["founders", "Founder"], ["both", "Both"]];
-const ODDS = [["pessimistic", "Pessimistic"], ["normal", "Normal"], ["optimistic", "Optimistic"]];
-const SIDE_NAMES = { investor: "investor", founders: "founder" };
+const { ODDS, ROLES, SIDE_NAMES, capitalize, ownScore } = words;
 const ENGINE_PAUSE = 700; // milliseconds, so you can see your own move land first
 
-const settings = { role: "investor", odds: "normal", level: "firm" };
+const settings = {
+  role: "investor", odds: "normal", level: "firm", situation: null, hideLimit: false,
+};
 const byId = (id) => document.getElementById(`practice-${id}`);
 let table = null;
 let config = null;
 let openInAnalysis = null;
 let scores = null;
-let solved = null; // the whole game, solved for the chosen exit odds
+let solutions = null; // the whole game, solved for each founder situation
 let game = null;
 let ranked = null; // every move for the side to play, best first
 let engineTimer = null;
 
-// ---------- Words ----------
-
-const labelOf = (choices, value) => choices.find(([key]) => key === value)[1];
-const capitalize = (text) => text[0].toUpperCase() + text.slice(1);
-const percent = (share) => `${Math.round(share * 100)}%`;
 const levels = () => Object.keys(config.engine_levels); // from easiest to toughest
-
-const millions = (amount) => {
-  if (amount > 0 && amount < 5000) return "less than $0.01M";
-  return `$${(amount / 1e6).toFixed(2)}M`;
-};
-
-// "You" for the side you play, otherwise "The founder" or "The investor".
-const who = (side) => (side === game.role ? "You" : `The ${SIDE_NAMES[side]}`);
-const ownScore = (payouts, side) => dollars((payouts[side] - solved.base[side]) / 1e6);
-
-function dealName([preMoney, preference, participation]) {
-  return `${valueName(0, preMoney)} pre-money, ${valueName(1, preference)} preference, `
-    + participationPhrase(participation);
-}
-
-// One plain-English sentence about the latest move.
-function explainMove({ before, move }) {
-  const side = sideOf(before);
-  if (move === ACCEPT) return `${who(side)} accepted, so the deal is signed.`;
-  if (move === WALK) return `${who(side)} walked away, so there is no deal.`;
-
-  const [term, value] = move;
-  const from = valueName(term, before.terms[term]);
-  const to = valueName(term, value);
-  const changes = side === "investor" ? [
-    `cut the pre-money price from ${from} to ${to}`,
-    `raised the preference from ${from} to ${to}`,
-    `asked for ${participationPhrase(value)}`,
-  ] : [
-    `raised the pre-money price from ${from} to ${to}`,
-    `cut the preference from ${from} to ${to}`,
-    value === "none" ? "removed participation" : `limited participation to a ${to}`,
-  ];
-  const sentence = `${who(side)} ${changes[term]}`;
-  if (game.role === "both") return `${sentence}. Pass to the ${SIDE_NAMES[otherSide(side)]}.`;
-
-  const drop = Math.abs(scores[before.terms.join("|")] - scores[game.state.terms.join("|")]);
-  return `${sentence}, which lowers your average payout by ${millions(drop)}.`;
-}
+// Only the VC can play against a hidden limit.
+const hidesLimit = () => settings.role === "investor" && settings.hideLimit;
 
 // ---------- Actions ----------
 
 function startGame() {
   clearTimeout(engineTimer);
   scores = scenarioScores(table, settings.odds);
-  solved = createFullGame(scores, table.average_exit[settings.odds], config.walk_away_share);
-  game = newGame(settings.role, settings.level);
-  byId("reply").textContent = {
-    investor: "You move first. Change one term, accept the deal, or walk away.",
-    founders: "The investor moves first.",
-    both: "The investor moves first. Pass the device after each move.",
-  }[game.role];
+  solutions = solveSituations(scores, table.average_exit[settings.odds], config);
+  game = hidesLimit()
+    ? newGame(settings.role, settings.level, pickSituation(config), config.default_situation)
+    : newGame(settings.role, settings.level, settings.situation);
+  byId("reply").textContent = words.openingMessage(game);
   continueGame();
 }
 
@@ -99,29 +53,30 @@ function backToSetup() {
 
 // Redraw, then let the engine play if it is its turn.
 function continueGame() {
-  ranked = isOver(game) ? [] : solved.rank(game.state);
+  ranked = isOver(game) ? [] : rankMoves(game, solutions);
   render();
   byId(isOver(game) ? "summary-title" : "turn").focus();
   if (isEngineTurn(game)) engineTimer = setTimeout(engineReply, ENGINE_PAUSE);
 }
 
 function playMove(move) {
-  game = makeMove(game, move, ranked, solved, config.turn_cap);
+  game = makeMove(game, move, ranked, solutions[game.situation], config.turn_cap);
   byId("reply").textContent = isEngineTurn(game)
-    ? `The ${SIDE_NAMES[otherSide(game.role)]} is thinking…` : explainMove(game.history.at(-1));
+    ? words.thinkingMessage(game) : words.explainMove(game, solutions[game.assumed]);
   continueGame();
 }
 
 function engineReply() {
   const { tolerance } = config.engine_levels[game.level];
-  playMove(chooseEngineMove(game, ranked, solved, tolerance));
+  playMove(chooseEngineMove(game, ranked, solutions[game.situation], tolerance));
 }
 
 // ---------- Drawing ----------
 
 function drawSetup() {
+  const named = (group) => Object.entries(group).map(([key, { name }]) => [key, name]);
   const choices = {
-    role: ROLES, odds: ODDS, level: levels().map((key) => [key, config.engine_levels[key].name]),
+    role: ROLES, odds: ODDS, situation: named(config.founder_situations), level: named(config.engine_levels),
   };
   for (const [name, options] of Object.entries(choices)) {
     drawChoiceGroup(byId(name), name, options, settings[name], (value) => {
@@ -129,56 +84,30 @@ function drawSetup() {
       render();
     });
   }
-  const shared = settings.role === "both";
-  byId("level-group").hidden = shared;
-  let note = "Take turns on one device. Hints and move labels stay hidden until the game ends.";
-  if (!shared) {
-    const opponent = SIDE_NAMES[otherSide(settings.role)];
-    byId("level-title").textContent = `How stubborn the ${opponent} is`;
-    const { tolerance } = config.engine_levels[settings.level];
-    note = tolerance === 0
-      ? `This ${opponent} always plays its best move.`
-      : `This ${opponent} picks at random from moves that cost it up to ${millions(tolerance)} compared with its best one.`;
-    if (tolerance > 0 && settings.odds === "pessimistic") {
-      note += " With pessimistic odds, payouts are close together, so it will feel easier.";
-    }
+  const chosen = { ...settings, hidden: hidesLimit() };
+  byId("situation-title").textContent = settings.role === "founders" ? "Your situation" : "Founder’s situation";
+  byId("situation").hidden = chosen.hidden;
+  byId("story").textContent = words.situationStory(chosen, config);
+  byId("hide-limit-label").hidden = settings.role !== "investor";
+  byId("level-group").hidden = settings.role === "both";
+  if (settings.role !== "both") {
+    byId("level-title").textContent = `How stubborn the ${SIDE_NAMES[otherSide(settings.role)]} is`;
   }
-  const { investor, founders } = config.walk_away_share;
-  note += investor === founders
-    ? ` If either side walks away, each gets ${percent(investor)} of its own base-deal payout.`
-    : ` If either side walks away, the investor gets ${percent(investor)} of its base-deal payout and the founder gets ${percent(founders)}.`;
-  byId("note").textContent = note;
+  byId("note").textContent = words.setupNote(chosen, config);
 }
 
-function describeOutcome({ kind, by }) {
-  const terms = dealName(game.state.terms);
-  if (kind === "signed") return `${terms}. ${who(by)} accepted on turn ${game.turn}.`;
-  return `${who(by)} walked away on turn ${game.turn}. The last offer was ${terms}.`;
-}
-
-function describeMistake(mistake) {
-  if (!mistake) return "None. Every move was a best move.";
-  return `Turn ${mistake.turn}, ${moveName(mistake.move)}, cost ${millions(mistake.loss)}. `
-    + `The best move was ${moveName(mistake.bestMove)}.`;
-}
-
-function describeGap(side, gaveUp) {
-  const verb = side === game.role ? "You" : capitalize(SIDE_NAMES[side]);
-  if (Math.abs(gaveUp) < 5000) return `${verb}: the same.`;
-  return `${verb}: ${millions(Math.abs(gaveUp))} ${gaveUp > 0 ? "less" : "more"}.`;
-}
-
-function bestLineNodes(line) {
+function bestLineNodes(line, solved) {
   const list = element("ol");
   list.append(...line.history.map(({ before, move }) => {
     const side = sideOf(before);
     return element("li", "", `${side === game.role ? "You" : capitalize(SIDE_NAMES[side])}: ${moveName(move)}`);
   }));
-  const end = (side) => element("span", "nowrap", ownScore(line.outcome.payouts, side));
+  const end = (side) => element("span", "nowrap", ownScore(solved, line.outcome.payouts, side));
   return [list, "This ends at ", end("investor"), " for the investor and ", end("founders"), " for the founder."];
 }
 
 function drawSummary() {
+  const solved = solutions[game.situation];
   const failed = game.outcome.kind === "error";
   const shared = game.role === "both";
   const details = [];
@@ -190,6 +119,7 @@ function drawSummary() {
     row.append(element("dt", "", title), value);
     details.push(row);
   };
+  const lines = (sentences) => sentences.map((text) => element("span", "line", text));
 
   let title = shared ? "How it ended" : "How you did";
   if (failed) {
@@ -201,24 +131,30 @@ function drawSummary() {
     const players = shared ? ["investor", "founders"] : [game.role];
     for (const side of players) {
       const line = element("p", "final-score");
-      line.append(element("strong", "", ownScore(game.outcome.payouts, side)),
+      line.append(element("strong", "", ownScore(solved, game.outcome.payouts, side)),
         `${shared ? capitalize(SIDE_NAMES[side]) : "Your payout"}, compared with the base deal`);
       finals.push(line);
     }
-    add(game.outcome.kind === "walked" ? "Who walked" : "Final deal", describeOutcome(game.outcome));
-    add("Compared with both sides playing their best", ...["investor", "founders"].map((side) =>
-      element("span", "line", describeGap(side, result.gaveUp[side]))));
+    add(game.outcome.kind === "walked" ? "Who walked" : "Final deal", words.describeOutcome(game));
+    if (game.hidden) {
+      add("The founder’s real situation", words.describeSituation(game, config));
+      add("How it changes your best move",
+        ...lines(words.describeChangedMoves(game, changedBestMoves(game, solutions))));
+    }
+    add("Time cost", words.describeTimeCost(game, solved));
+    add("Compared with both sides playing their best",
+      ...lines(["investor", "founders"].map((side) => words.describeGap(game, side, result.gaveUp[side]))));
     for (const side of players) {
-      add(shared ? `Biggest mistake: ${SIDE_NAMES[side]}` : "Biggest mistake",
-        describeMistake(result.biggestMistake[side]));
+      let heading = shared ? `Biggest mistake: ${SIDE_NAMES[side]}` : "Biggest mistake";
+      if (game.hidden) heading += ", going by the hints";
+      add(heading, words.describeMistake(result.biggestMistake[side]));
     }
     if (!shared) {
       const opponent = otherSide(game.role);
-      const loss = result.moveLosses[opponent];
-      add(`What the ${SIDE_NAMES[opponent]}’s moves cost it`, loss > 0
-        ? `${millions(loss)} compared with its best moves.` : "Nothing. It played a best move every time.");
+      add(`What the ${SIDE_NAMES[opponent]}’s moves cost it`,
+        words.describeOpponentLoss(result.moveLosses[opponent]));
     }
-    add("Best line for both sides", ...bestLineNodes(result.bestLine));
+    add("Best line for both sides", ...bestLineNodes(result.bestLine, solved));
   }
   byId("summary-title").textContent = title;
   byId("final-scores").replaceChildren(...finals);
@@ -226,12 +162,6 @@ function drawSummary() {
   byId("tougher").hidden = failed || shared || game.level === levels().at(-1);
   byId("open").hidden = failed;
   byId("open-note").hidden = failed;
-}
-
-function turnTitle(side) {
-  if (isOver(game)) return { signed: "Deal signed", walked: "No deal", error: "Game stopped" }[game.outcome.kind];
-  if (side === game.role) return "Your move";
-  return `${capitalize(SIDE_NAMES[side])}’s move`;
 }
 
 function drawGame() {
@@ -242,25 +172,25 @@ function drawGame() {
   const playing = !over && !isEngineTurn(game);
   const showHints = canShowHints(game) && byId("hints-on").checked;
 
-  byId("turn-number").textContent = game.turn;
-  byId("role-now").textContent = labelOf(ROLES, game.role);
-  byId("opponent").hidden = shared;
-  if (!shared) {
-    byId("opponent-title").textContent = capitalize(SIDE_NAMES[otherSide(game.role)]);
-    byId("level-now").textContent = config.engine_levels[game.level].name;
-  }
-  byId("odds-now").textContent = labelOf(ODDS, settings.odds);
-  byId("walk-title").textContent = shared
-    ? `${capitalize(SIDE_NAMES[view])}’s walk-away value` : "Your walk-away value";
-  byId("walk-value").textContent = ownScore(solved.walkAway, view);
-  byId("turn").textContent = turnTitle(side);
+  const solved = solutions[game.assumed]; // nothing on screen uses the real limit until the end
+
+  byId("status").replaceChildren(...words.statusItems(game, solved, settings.odds, config).map(([name, value]) => {
+    const item = element("div");
+    item.append(element("dt", "", name), element("dd", "", value));
+    return item;
+  }));
+  byId("turn").textContent = words.turnTitle(game);
   drawDeal(byId("deal"), game.state.terms);
 
   const scoreParts = {
     section: byId("evaluation"), number: byId("eval-number"),
     top: byId("bar-top"), bottom: byId("bar-bottom"), meaning: byId("meaning"),
   };
-  drawScore(scoreParts, game.state, scores, view, view);
+  drawScore(scoreParts, game.state, scores, view, {
+    side: view,
+    value: (solved.payouts(game.state)[view] - solved.base[view]) / 1e6,
+    note: changesMade(game.state) > 0 ? ", after the time cost" : "",
+  });
   if (over && game.outcome.kind !== "signed") {
     byId("meaning").textContent = "This deal was not signed. It was the last offer on the table.";
   }
@@ -278,6 +208,7 @@ function drawGame() {
 
   byId("coach").hidden = over || shared;
   byId("hints-area").hidden = !byId("hints-on").checked;
+  byId("hints-note").textContent = words.hintNote(game, config);
   if (showHints) {
     const notes = { [ACCEPT]: "Signs the deal now", [WALK]: "Ends with no deal" };
     const hints = ranked.map((item) => ({ ...item, score: item.payouts[side], note: notes[item.move] }));
@@ -288,7 +219,12 @@ function drawGame() {
 
   drawHistory(byId("history"), game.history, "None yet.", (entry) => canShowLabel(game, entry));
   byId("summary").hidden = !over;
-  if (over) drawSummary();
+  if (over) {
+    drawSummary();
+  } else {
+    // Clear the last game's result, so nothing on the page is about another game.
+    for (const part of ["summary-title", "final-scores", "summary-details"]) byId(part).replaceChildren();
+  }
 }
 
 function draw() {
@@ -306,12 +242,17 @@ export function startPractice(loadedTable, loadedConfig, showInAnalysis) {
   table = loadedTable;
   config = loadedConfig;
   openInAnalysis = showInAnalysis;
+  settings.situation = config.default_situation;
   byId("start").addEventListener("click", startGame);
   byId("again").addEventListener("click", startGame);
   byId("new").addEventListener("click", backToSetup);
   byId("accept").addEventListener("click", () => playMove(ACCEPT));
   byId("walk").addEventListener("click", () => playMove(WALK));
   byId("hints-on").addEventListener("change", render);
+  byId("hide-limit").addEventListener("change", (event) => {
+    settings.hideLimit = event.target.checked;
+    render();
+  });
   byId("tougher").addEventListener("click", () => {
     settings.level = levels()[levels().indexOf(game.level) + 1];
     startGame();

@@ -1,6 +1,25 @@
 {
   "note": "Game assumptions that we chose, not real-world data. Money is in dollars.",
-  "walk_away_share": { "investor": 0.9, "founders": 0.9 },
+  "investor_walk_away_share": 0.9,
+  "founder_situations": {
+    "out_of_cash": {
+      "name": "Running out of cash",
+      "walk_away_share": 0.8,
+      "story": "Money is running low and nobody else has made an offer, so the founder needs this deal."
+    },
+    "normal": {
+      "name": "Normal",
+      "walk_away_share": 0.9,
+      "story": "The company can keep going for now, but the founder would rather sign a fair deal than keep looking."
+    },
+    "other_offer": {
+      "name": "Has another offer",
+      "walk_away_share": 0.97,
+      "story": "Another investor is ready to sign on similar terms, so the founder can easily walk away."
+    }
+  },
+  "default_situation": "normal",
+  "time_cost_per_change": 0.01,
   "turn_cap": 20,
   "engine_levels": {
     "flexible": { "name": "Flexible", "tolerance": 500000 },

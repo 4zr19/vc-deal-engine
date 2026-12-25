@@ -79,7 +79,7 @@
       <div id="practice-panel-content">
         <section class="setup" id="practice-setup" aria-labelledby="practice-setup-title">
           <h2 id="practice-setup-title">Practice a negotiation</h2>
-          <p>Start from the base deal and finish with the highest payout you can for your side. The VC moves first. On your turn, change one term, accept the deal, or walk away. One acceptance signs the deal.</p>
+          <p>Start from the base deal and finish with the highest payout you can for your side. The VC moves first. On your turn, change one term, accept the deal, or walk away. One acceptance signs the deal. Taking longer costs both sides, so every change has a price.</p>
           <div class="controls">
             <fieldset>
               <legend>Play as</legend>
@@ -88,6 +88,12 @@
             <fieldset>
               <legend>Exit odds</legend>
               <div class="choices" id="practice-odds"></div>
+            </fieldset>
+            <fieldset class="situation">
+              <legend id="practice-situation-title">Founder’s situation</legend>
+              <div class="choices" id="practice-situation"></div>
+              <p id="practice-story" aria-live="polite"></p>
+              <label class="switch" id="practice-hide-limit-label" hidden><input type="checkbox" id="practice-hide-limit"> Hide the founder’s situation from me</label>
             </fieldset>
             <fieldset id="practice-level-group">
               <legend id="practice-level-title"></legend>
@@ -99,13 +105,7 @@
         </section>
 
         <div id="practice-game" hidden>
-          <dl class="status">
-            <div><dt>Turn</dt><dd id="practice-turn-number"></dd></div>
-            <div><dt>Playing as</dt><dd id="practice-role-now"></dd></div>
-            <div id="practice-opponent"><dt id="practice-opponent-title"></dt><dd id="practice-level-now"></dd></div>
-            <div><dt>Exit odds</dt><dd id="practice-odds-now"></dd></div>
-            <div><dt id="practice-walk-title"></dt><dd id="practice-walk-value"></dd></div>
-          </dl>
+          <dl class="status" id="practice-status"></dl>
 
           <div class="play">
             <section class="evaluation" id="practice-evaluation" aria-label="Score of the current deal">
@@ -140,14 +140,14 @@
                   <button type="button" id="practice-tougher">Try a tougher opponent</button>
                   <button type="button" id="practice-open">Open in Analysis</button>
                 </div>
-                <p class="hint" id="practice-open-note">Analysis plays by different rules: both sides must accept, nobody can walk away, and it looks only a few turns ahead. Its advice can differ.</p>
+                <p class="hint" id="practice-open-note">Analysis plays by different rules: both sides must accept, nobody can walk away, changes cost nothing, and it looks only a few turns ahead. Its advice can differ.</p>
               </div>
 
               <div id="practice-coach">
                 <label class="switch"><input type="checkbox" id="practice-hints-on"> Show hints</label>
                 <div id="practice-hints-area" hidden>
                   <ol class="moves" id="practice-hints"></ol>
-                  <p class="hint">Your payout compared with the base deal, if both sides play their best from here.</p>
+                  <p class="hint" id="practice-hints-note"></p>
                 </div>
               </div>
 
@@ -233,11 +233,11 @@
         </div>
         <div>
           <dt>Analysis and Practice</dt>
-          <dd>In Analysis, the deal is signed when both sides accept in a row, and nobody can walk away. In Practice, one acceptance signs it. If either side walks away, there is no deal, and each side gets 90% of its own base-deal payout. That 90% is a game assumption, not real-world data.</dd>
+          <dd>In Analysis, the deal is signed when both sides accept in a row, and nobody can walk away. In Practice, one acceptance signs it. If either side walks away, there is no deal, and each side gets a set share of its own base-deal payout. The founder’s share depends on the situation you choose. Each term change also lowers both sides’ payouts from the final deal. Those percentages are game assumptions, not real-world data.</dd>
         </div>
         <div>
           <dt>Limits</dt>
-          <dd>In Analysis, whoever has the last turn looks stronger, so a score is not a forecast of the final deal. The model counts money only: no trust, control terms, competing offers or later rounds.</dd>
+          <dd>In Analysis, whoever has the last turn looks stronger, so a score is not a forecast of the final deal. The model counts money only: no trust, control terms or later rounds. In Practice, another offer only raises the founder’s walk-away value.</dd>
         </div>
         <div>
           <dt>Data</dt>

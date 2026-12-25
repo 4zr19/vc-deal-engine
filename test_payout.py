@@ -14,7 +14,7 @@ CAPPED_3X = Deal(participating=True, cap_multiple=3.0)
 
 
 class TestPlanPayouts(unittest.TestCase):
-    """The expected payouts written in PLAN.md. Never edit these to make a test pass."""
+    """The expected payouts set before the calculator was written. Never edit these to make a test pass."""
 
     def check(self, deal, expected_millions):
         for exit_value, expected in zip(EXITS, expected_millions, strict=True):

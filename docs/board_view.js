@@ -3,18 +3,12 @@
 import { OPTIONS, qualityLabel, scoreOf } from "./engine.js";
 import { closeMenu, setOpen } from "./dropdown.js";
 import {
-  TERM_NAMES, element, evaluation, moveName, participationPhrase, sideName, signed, valueName,
+  TERM_NAMES, dollars, element, evaluation, moveName, participationPhrase, sideName, signed, valueName,
 } from "./ui.js";
 
 const TERM_KEYS = ["pre-money", "preference", "participation cap"];
 // Chess notation beside each word, so labels never rely on color.
 const MARKS = { best: "!!", good: "!", mistake: "?", blunder: "??" };
-
-// A score difference as dollars: 0.47 becomes "+$0.47M".
-export function dollars(number) {
-  const text = signed(number);
-  return text === "0.00" ? "$0.00M" : `${text[0]}$${text.slice(1)}M`;
-}
 
 function qualityMark(label) {
   const node = element("span", `quality ${label}`);
@@ -34,14 +28,17 @@ function explained(text, key) {
 }
 
 // parts: { section, number, top, bottom, meaning }
-// view is the side at the bottom of the bar. payee is the side whose payout is shown.
-export function drawScore(parts, state, scores, view, payee = "investor") {
-  const value = evaluation(scoreOf(state, scores), scores);
+// view is the side at the bottom of the bar. In Practice, own is { side, value, note }:
+// what that side would get by signing now, compared with the base deal in $ millions.
+export function drawScore(parts, state, scores, view, own = null) {
+  const payee = own?.side ?? "investor";
+  // The bar needs the change from the investor's side. For the founders it is the opposite.
+  let value = evaluation(scoreOf(state, scores), scores);
+  if (own) value = payee === "founders" ? -own.value : own.value;
   const largest = Math.max(...Object.values(scores).map((s) => Math.abs(evaluation(s, scores))));
-  const investorShare = 50 + (50 * value) / largest;
+  const investorShare = Math.min(100, Math.max(0, 50 + (50 * value) / largest));
   const flipped = view === "founders";
 
-  // The founders receive whatever the investor doesn't, so their change is the opposite.
   const shown = payee === "founders" ? -value : value;
   parts.number.textContent = dollars(shown);
   parts.number.classList.toggle("zero", dollars(shown) === "$0.00M");
@@ -56,7 +53,7 @@ export function drawScore(parts, state, scores, view, payee = "investor") {
   let text = `Worth the same to the ${payee} as the base deal.`;
   if (signed(value) !== "0.00") {
     const averages = payee === "founders" ? "The founders average" : "The investor averages";
-    text = `${averages} $${Math.abs(value).toFixed(2)}M ${shown > 0 ? "more" : "less"} than in the base deal. `
+    text = `${averages} $${Math.abs(value).toFixed(2)}M ${shown > 0 ? "more" : "less"} than in the base deal${own?.note ?? ""}. `
       + `That’s ${(value > 0) === !flipped ? "good" : "bad"} for the ${flipped ? "founders" : "investor"}.`;
   }
   parts.meaning.textContent = text;

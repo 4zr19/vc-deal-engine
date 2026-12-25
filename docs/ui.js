@@ -41,6 +41,12 @@ export function signed(number) {
   return (number > 0 ? "+" : "−") + text;
 }
 
+// A difference in $ millions as dollars: 0.47 becomes "+$0.47M".
+export function dollars(number) {
+  const text = signed(number);
+  return text === "0.00" ? "$0.00M" : `${text[0]}$${text.slice(1)}M`;
+}
+
 // ---------- Page elements ----------
 
 export function element(tag, className, text) {
