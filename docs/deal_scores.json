@@ -3,6 +3,11 @@
  "investment": 2000000,
  "exits_per_scenario": 100000,
  "seed": 42,
+ "average_exit": {
+  "pessimistic": 6124757.59,
+  "normal": 24285549.18,
+  "optimistic": 49947852.35
+ },
  "deals": [
   {
    "pre_money": 10000000,

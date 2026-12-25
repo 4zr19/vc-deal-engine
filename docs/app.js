@@ -1,7 +1,7 @@
 // Loads the scores, switches tabs and runs the Analysis tab.
 // The rules and search live in engine.js, and shared drawing code in board_view.js and ui.js.
 
-import { ACCEPT, legalMoves, play, qualityLabel, rankMoves, scenarioScores, start } from "./engine.js";
+import { ACCEPT, BASE_TERMS, legalMoves, play, qualityLabel, rankMoves, scenarioScores, start } from "./engine.js";
 import { startPractice } from "./practice_tab.js";
 import { drawBestMoves, drawDeal, drawHistory, drawScore, drawTerms } from "./board_view.js";
 import { drawChoiceGroup, keepFocus, sideName } from "./ui.js";
@@ -79,7 +79,7 @@ function draw() {
     bestMoves,
     lastMove: history.at(-1)?.move, view: settings.view, onMove: makeMove,
   });
-  drawBestMoves(byId("moves"), ranked, scores, makeMove);
+  drawBestMoves(byId("moves"), ranked, scores[BASE_TERMS.join("|")], makeMove);
   drawHistory(byId("history"), history, "None yet. Open a term to change it, or pick a best move.");
 
   const turns = settings.depth === "1" ? "this turn" : `${settings.depth} turns of best play`;
@@ -140,12 +140,19 @@ byId("undo").addEventListener("click", undo);
 byId("reset").addEventListener("click", reset);
 byId("retry").addEventListener("click", () => location.reload());
 
+async function loadJson(file) {
+  const response = await fetch(file);
+  if (!response.ok) throw new Error(`${file}: HTTP ${response.status}`);
+  return response.json();
+}
+
 try {
-  const response = await fetch("deal_scores.json");
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  table = await response.json();
+  const [scores, practiceConfig] = await Promise.all(
+    ["deal_scores.json", "practice_config.json"].map(loadJson),
+  );
+  table = scores;
   render();
-  startPractice(table, openInAnalysis);
+  startPractice(table, practiceConfig, openInAnalysis);
 } catch (error) {
   console.error(error);
   const message = "Couldn't load the deal scores. Refresh the page to try again.";

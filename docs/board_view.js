@@ -1,6 +1,6 @@
 // Draws the bar, deal terms and move lists for both tabs. It only displays what engine.js decides.
 
-import { ACCEPT, OPTIONS, qualityLabel, scoreOf } from "./engine.js";
+import { OPTIONS, qualityLabel, scoreOf } from "./engine.js";
 import { closeMenu, setOpen } from "./dropdown.js";
 import {
   TERM_NAMES, element, evaluation, moveName, participationPhrase, sideName, signed, valueName,
@@ -34,14 +34,17 @@ function explained(text, key) {
 }
 
 // parts: { section, number, top, bottom, meaning }
-export function drawScore(parts, state, scores, view) {
+// view is the side at the bottom of the bar. payee is the side whose payout is shown.
+export function drawScore(parts, state, scores, view, payee = "investor") {
   const value = evaluation(scoreOf(state, scores), scores);
   const largest = Math.max(...Object.values(scores).map((s) => Math.abs(evaluation(s, scores))));
   const investorShare = 50 + (50 * value) / largest;
   const flipped = view === "founders";
 
-  parts.number.textContent = dollars(value);
-  parts.number.classList.toggle("zero", dollars(value) === "$0.00M");
+  // The founders receive whatever the investor doesn't, so their change is the opposite.
+  const shown = payee === "founders" ? -value : value;
+  parts.number.textContent = dollars(shown);
+  parts.number.classList.toggle("zero", dollars(shown) === "$0.00M");
   parts.section.style.setProperty("--share", investorShare);
   parts.section.style.setProperty("--line", flipped ? investorShare : 100 - investorShare);
   parts.section.classList.toggle("flipped", flipped);
@@ -50,20 +53,26 @@ export function drawScore(parts, state, scores, view) {
   parts.top.textContent = flipped ? "Investor" : "Founders";
   parts.bottom.textContent = flipped ? "Founders" : "Investor";
 
-  let text = "Worth the same to the investor as the base deal.";
+  let text = `Worth the same to the ${payee} as the base deal.`;
   if (signed(value) !== "0.00") {
-    const more = value > 0;
-    text = `The investor averages $${Math.abs(value).toFixed(2)}M ${more ? "more" : "less"} than in the base deal. `
-      + `That’s ${more === !flipped ? "good" : "bad"} for the ${flipped ? "founders" : "investor"}.`;
+    const averages = payee === "founders" ? "The founders average" : "The investor averages";
+    text = `${averages} $${Math.abs(value).toFixed(2)}M ${shown > 0 ? "more" : "less"} than in the base deal. `
+      + `That’s ${(value > 0) === !flipped ? "good" : "bad"} for the ${flipped ? "founders" : "investor"}.`;
   }
   parts.meaning.textContent = text;
 }
 
 export function drawDeal(container, [preMoney, preference, participation]) {
+  // Keeps each comma on the same line as the word before it.
+  const withComma = (text, key) => {
+    const words = element("span", "nowrap");
+    words.append(explained(text, key), ",");
+    return words;
+  };
   container.replaceChildren(
-    `$2M at ${valueName(0, preMoney)} `, explained("pre-money", TERM_KEYS[0]),
-    `, ${valueName(1, preference)} `, explained("liquidation preference", TERM_KEYS[1]),
-    ", ", explained(participationPhrase(participation), TERM_KEYS[2]),
+    `$2M at ${valueName(0, preMoney)} `, withComma("pre-money", TERM_KEYS[0]),
+    ` ${valueName(1, preference)} `, withComma("liquidation preference", TERM_KEYS[1]),
+    " ", explained(participationPhrase(participation), TERM_KEYS[2]),
   );
 }
 
@@ -134,15 +143,16 @@ export function drawTerms(container, state, { legal, bestMoves, lastMove, view, 
 }
 
 // The top 3 moves as rows, with lined-up scores, labels and expected replies.
-export function drawBestMoves(container, ranked, scores, onMove) {
-  container.replaceChildren(...ranked.slice(0, 3).map(({ score, move, reply }) => {
+// Scores are shown compared with baseScore. note replaces the reply when there isn't one.
+export function drawBestMoves(container, ranked, baseScore, onMove) {
+  container.replaceChildren(...ranked.slice(0, 3).map(({ score, move, reply, note }) => {
     const button = element("button", "move");
     button.type = "button";
     button.dataset.key = `move-${move}`;
     button.append(
       element("span", "move-name", moveName(move)),
-      element("span", "move-score", dollars(evaluation(score, scores))),
-      element("span", "move-reply", reply ? `Then expect ${moveName(reply)}` : "No reply searched"),
+      element("span", "move-score", dollars((score - baseScore) / 1e6)),
+      element("span", "move-reply", reply ? `Then expect ${moveName(reply)}` : note ?? "No reply searched"),
       qualityMark(qualityLabel(score, ranked[0].score)),
     );
     button.addEventListener("click", () => onMove(move));
@@ -158,7 +168,7 @@ export function drawHistory(container, history, emptyText, showLabel = () => tru
     const { before, move, label } = entry;
     const item = element("li");
     const words = element("span", "", `${sideName(before.investorTurn)}: ${moveName(move)}`);
-    if (move !== ACCEPT) words.append(element("small", "", `was ${valueName(move[0], before.terms[move[0]])}`));
+    if (Array.isArray(move)) words.append(element("small", "", `was ${valueName(move[0], before.terms[move[0]])}`));
     item.append(words);
     if (showLabel(entry)) item.append(qualityMark(label));
     return item;

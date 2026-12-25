@@ -74,7 +74,8 @@ header { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; paddi
 /* The score rides on the line, on whichever side has more room. */
 .score {
   position: absolute; grid-row: 2 / 3; left: 0; right: 0; top: calc(var(--line) * 1%); z-index: 1;
-  padding: 16px 4px; color: var(--deep); text-align: center; transition: top 0.35s ease-out;
+  padding: 16px 4px; color: var(--deep); text-align: center;
+  transition: top 0.35s ease-out, transform 0.35s ease-out, color 0.35s ease-out;
 }
 .score output, .final-score strong {
   display: block; font: 700 var(--score)/1.05 var(--font); letter-spacing: -0.02em;
@@ -217,9 +218,12 @@ legend { margin-bottom: 6px; padding: 0; font-size: var(--small); color: var(--s
 #practice-coach { margin-bottom: 28px; }
 #practice-hints-area .hint { margin-bottom: 0; }
 .summary { margin-bottom: 36px; padding: 24px 28px 28px; background: var(--deep); }
-.final-score { margin: 14px 0 20px; color: var(--sage); }
+.summary dl { margin-top: 20px; }
+.final-score { margin: 14px 0 0; color: var(--sage); }
 .final-score strong { color: var(--ivory); }
 .summary dl { display: grid; gap: 14px; margin-bottom: 24px; }
+.summary .line { display: block; }
+.nowrap { white-space: nowrap; }
 .summary dt { font-size: var(--small); color: var(--sage); }
 .summary dd ol { padding-left: 1.4em; list-style: decimal; }
 

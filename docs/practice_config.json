@@ -1,0 +1,10 @@
+{
+  "note": "Game assumptions that we chose, not real-world data. Money is in dollars.",
+  "walk_away_share": { "investor": 0.9, "founders": 0.9 },
+  "turn_cap": 20,
+  "engine_levels": {
+    "flexible": { "name": "Flexible", "tolerance": 500000 },
+    "firm": { "name": "Firm", "tolerance": 200000 },
+    "stubborn": { "name": "Stubborn", "tolerance": 0 }
+  }
+}

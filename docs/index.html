@@ -78,20 +78,20 @@
     <div id="practice-panel" role="tabpanel" aria-labelledby="practice-tab" hidden>
       <div id="practice-panel-content">
         <section class="setup" id="practice-setup" aria-labelledby="practice-setup-title">
-          <h2 id="practice-setup-title">Negotiate against a founder</h2>
-          <p>You are the VC investor. Start from the base deal and finish with the highest score you can. The founder is trying to lower it, and always gets the last move, so even a perfect game can end below $0.00M.</p>
+          <h2 id="practice-setup-title">Practice a negotiation</h2>
+          <p>Start from the base deal and finish with the highest payout you can for your side. The VC moves first. On your turn, change one term, accept the deal, or walk away. One acceptance signs the deal.</p>
           <div class="controls">
             <fieldset>
-              <legend>Total moves (both sides)</legend>
-              <div class="choices" id="practice-total"></div>
+              <legend>Play as</legend>
+              <div class="choices" id="practice-role"></div>
             </fieldset>
             <fieldset>
               <legend>Exit odds</legend>
               <div class="choices" id="practice-odds"></div>
             </fieldset>
-            <fieldset>
-              <legend>Founder</legend>
-              <div class="choices" id="practice-founder"></div>
+            <fieldset id="practice-level-group">
+              <legend id="practice-level-title"></legend>
+              <div class="choices" id="practice-level"></div>
             </fieldset>
           </div>
           <p class="hint" id="practice-note" aria-live="polite">Loading deal scores…</p>
@@ -100,9 +100,11 @@
 
         <div id="practice-game" hidden>
           <dl class="status">
-            <div><dt>Founder</dt><dd id="practice-level"></dd></div>
+            <div><dt>Turn</dt><dd id="practice-turn-number"></dd></div>
+            <div><dt>Playing as</dt><dd id="practice-role-now"></dd></div>
+            <div id="practice-opponent"><dt id="practice-opponent-title"></dt><dd id="practice-level-now"></dd></div>
             <div><dt>Exit odds</dt><dd id="practice-odds-now"></dd></div>
-            <div><dt>Moves remaining</dt><dd id="practice-left"></dd></div>
+            <div><dt id="practice-walk-title"></dt><dd id="practice-walk-value"></dd></div>
           </dl>
 
           <div class="play">
@@ -123,35 +125,29 @@
               <p class="meaning" id="practice-meaning"></p>
               <div class="buttons">
                 <button type="button" class="primary" id="practice-accept">Accept deal</button>
+                <button type="button" id="practice-walk">Walk away</button>
                 <button type="button" id="practice-new">New setup</button>
               </div>
             </section>
 
             <section class="analysis" aria-label="Hints, results and moves played">
               <div class="summary" id="practice-summary" hidden>
-                <h2 id="practice-summary-title" tabindex="-1">How you did</h2>
-                <p class="final-score"><strong id="practice-final-score"></strong> compared with the base deal</p>
-                <dl>
-                  <div><dt>Final deal</dt><dd id="practice-final-deal"></dd></div>
-                  <div><dt>Biggest mistake</dt><dd id="practice-mistake"></dd></div>
-                  <div><dt>Value the founder gave up</dt><dd id="practice-gave-up"></dd></div>
-                  <div>
-                    <dt>Best line you could have played</dt>
-                    <dd><ol id="practice-best-line"></ol><span id="practice-best-score"></span></dd>
-                  </div>
-                </dl>
+                <h2 id="practice-summary-title" tabindex="-1"></h2>
+                <div id="practice-final-scores"></div>
+                <dl id="practice-summary-details"></dl>
                 <div class="buttons">
                   <button type="button" class="primary" id="practice-again">Play again</button>
-                  <button type="button" id="practice-tougher">Try a tougher founder</button>
+                  <button type="button" id="practice-tougher">Try a tougher opponent</button>
                   <button type="button" id="practice-open">Open in Analysis</button>
                 </div>
+                <p class="hint" id="practice-open-note">Analysis plays by different rules: both sides must accept, nobody can walk away, and it looks only a few turns ahead. Its advice can differ.</p>
               </div>
 
               <div id="practice-coach">
                 <label class="switch"><input type="checkbox" id="practice-hints-on"> Show hints</label>
                 <div id="practice-hints-area" hidden>
                   <ol class="moves" id="practice-hints"></ol>
-                  <p class="hint">Scores assume the founder plays its best reply every time.</p>
+                  <p class="hint">Your payout compared with the base deal, if both sides play their best from here.</p>
                 </div>
               </div>
 
@@ -236,8 +232,12 @@
           <dd>Compared with the best move: good (!) is within $0.10M, a mistake (?) is within $0.50M, and a blunder (??) is worse. These cut-offs are our own choice.</dd>
         </div>
         <div>
+          <dt>Analysis and Practice</dt>
+          <dd>In Analysis, the deal is signed when both sides accept in a row, and nobody can walk away. In Practice, one acceptance signs it. If either side walks away, there is no deal, and each side gets 90% of its own base-deal payout. That 90% is a game assumption, not real-world data.</dd>
+        </div>
+        <div>
           <dt>Limits</dt>
-          <dd>Whoever has the last turn looks stronger, so a score is not a forecast of the final deal. The model counts money only: no trust, control terms, competing offers or later rounds.</dd>
+          <dd>In Analysis, whoever has the last turn looks stronger, so a score is not a forecast of the final deal. The model counts money only: no trust, control terms, competing offers or later rounds.</dd>
         </div>
         <div>
           <dt>Data</dt>

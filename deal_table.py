@@ -1,12 +1,14 @@
 """Deal table: score all 125 deals under each exit scenario and save to JSON.
 
 A deal's score is the investor's average payout in dollars. Within a scenario,
-every deal is scored on the exact same list of simulated exits.
+every deal is scored on the exact same list of simulated exits. The average exit
+is saved too, because the founders receive whatever the investor does not.
 """
 
 import json
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+from statistics import fmean
 
 from payout import Deal
 from simulator import NUMBER_OF_EXITS, SCENARIOS, SEED, simulate_exits, summarize
@@ -45,23 +47,24 @@ def all_terms():
 
 
 def score_scenario(scenario):
-    """Score all 125 deals on one scenario's list of exits."""
+    """Return the average exit, then the scores of all 125 deals, for one scenario."""
     exits = simulate_exits(scenario)
-    return [
+    scores = [
         round(summarize(make_deal(*terms), exits)["average_payout"], 2) for terms in all_terms()
     ]
+    return round(fmean(exits), 2), scores
 
 
 def build_table():
     """Score every deal under every scenario, running the scenarios side by side."""
     with ProcessPoolExecutor(max_workers=len(SCENARIOS)) as pool:
-        columns = dict(zip(SCENARIOS, pool.map(score_scenario, SCENARIOS)))
+        results = dict(zip(SCENARIOS, pool.map(score_scenario, SCENARIOS)))
     deals = [
         {
             "pre_money": pre_money,
             "preference": preference,
             "participation": participation,
-            "scores": {scenario: columns[scenario][row] for scenario in SCENARIOS},
+            "scores": {scenario: results[scenario][1][row] for scenario in SCENARIOS},
         }
         for row, (pre_money, preference, participation) in enumerate(all_terms())
     ]
@@ -70,6 +73,7 @@ def build_table():
         "investment": Deal().investment,
         "exits_per_scenario": NUMBER_OF_EXITS,
         "seed": SEED,
+        "average_exit": {scenario: results[scenario][0] for scenario in SCENARIOS},
         "deals": deals,
     }
 
@@ -80,6 +84,11 @@ def load_scores():
     return {
         (d["pre_money"], d["preference"], d["participation"]): d["scores"] for d in table["deals"]
     }
+
+
+def load_average_exits():
+    """Read the average exit in dollars for each scenario."""
+    return json.loads(SCORES_FILE.read_text(encoding="utf-8"))["average_exit"]
 
 
 def print_single_changes(scores):

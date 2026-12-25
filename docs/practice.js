@@ -1,84 +1,101 @@
-// Rules for a Practice game: you are the investor, the engine is the founder.
-// There is no page code here, so test_practice.py can check it with Node.js.
+// Rules for a Practice game. There is no page code here, so test_practice.py can
+// check it with Node.js. The settings come from practice_config.json.
 
-import { legalMoves, play, qualityLabel, rankMoves, scoreOf, start } from "./engine.js";
-import { FOUNDER_LEVELS } from "./practice_config.js";
+import { ACCEPT, play, qualityLabel, start } from "./engine.js";
+import { WALK, otherSide, sideOf } from "./full_game.js";
 
-// totalMoves counts both sides. You always move first from the base deal.
-export function newGame(totalMoves, founder) {
-  return { totalMoves, founder, state: start(true), movesLeft: totalMoves, history: [] };
+const SIDES = ["investor", "founders"];
+
+// role is "investor", "founders" or "both". level is how stubborn the engine is.
+// The investor always moves first, from the base deal.
+export function newGame(role, level) {
+  return { role, level, state: start(true), turn: 1, history: [], outcome: null };
 }
 
-export function isOver(game, scores) {
-  return game.movesLeft === 0 || legalMoves(game.state, scores).length === 0;
-}
+// The outcome is null while the game goes on. After that it is one of:
+//   { kind: "signed" or "walked", by, payouts: { investor, founders } }
+//   { kind: "error" } if the turn cap is passed, which normal play can't do
+export const isOver = (game) => game.outcome !== null;
+export const isEngineTurn = (game) =>
+  !isOver(game) && game.role !== "both" && sideOf(game.state) !== game.role;
 
-// Every legal move for the side to play, best first, searched to the end of the game.
-export function rankedMoves(game, scores) {
-  return rankMoves(game.state, game.movesLeft, scores);
-}
+// The side the screen is drawn for: yours, or in a shared game, whoever is playing.
+export const viewSide = (game) => (game.role === "both" ? sideOf(game.state) : game.role);
 
-// How much worse a move is than the best one, in dollars (rounded to the cent).
-function lossOf(item, best) {
-  return Math.round(Math.abs(item.score - best.score) * 100) / 100;
+// In a shared game, hints and labels would help the other player, so they wait.
+export const canShowHints = (game) => game.role !== "both" && !isOver(game) && !isEngineTurn(game);
+export const canShowLabel = (game, entry) =>
+  game.role === "both" ? isOver(game) : sideOf(entry.before) === game.role;
+
+// How much a move costs the side making it, in dollars of its own payout.
+function lossOf(option, best, side) {
+  return Math.round((best.payouts[side] - option.payouts[side]) * 100) / 100;
 }
 
 // Play one of the ranked moves and remember how good it was.
-function makeMove(game, item, best) {
+export function makeMove(game, move, ranked, solved, turnCap) {
+  const side = sideOf(game.state);
+  const option = ranked.find((candidate) => String(candidate.move) === String(move));
+  const loss = lossOf(option, ranked[0], side);
   const entry = {
-    before: game.state,
-    move: item.move,
-    label: qualityLabel(item.score, best.score),
-    loss: lossOf(item, best),
-    bestMove: best.move,
+    before: game.state, move: option.move, label: qualityLabel(loss, 0), loss, bestMove: ranked[0].move,
   };
-  return {
-    ...game,
-    state: play(game.state, item.move),
-    movesLeft: game.movesLeft - 1,
-    history: [...game.history, entry],
-  };
+  const next = { ...game, history: [...game.history, entry] };
+
+  if (move === ACCEPT) {
+    next.outcome = { kind: "signed", by: side, payouts: solved.payouts(game.state.terms) };
+  } else if (move === WALK) {
+    next.outcome = { kind: "walked", by: side, payouts: solved.walkAway };
+  } else {
+    next.state = play(game.state, move);
+    next.turn = game.turn + 1;
+    if (next.turn > turnCap) next.outcome = { kind: "error" };
+  }
+  return next;
 }
 
-export function investorMove(game, move, ranked) {
-  const item = ranked.find((candidate) => String(candidate.move) === String(move));
-  return makeMove(game, item, ranked[0]);
+// The moves the engine is willing to play: close enough to its best one, and never
+// worth less to it than walking away. It walks away only when that is its best move.
+// It won't accept on turn 1 unless that is best, so you always get to play.
+export function engineChoices(game, ranked, solved, tolerance) {
+  const side = sideOf(game.state);
+  return ranked.filter((option) =>
+    option === ranked[0]
+    || (option.move !== WALK
+      && !(option.move === ACCEPT && game.turn === 1)
+      && lossOf(option, ranked[0], side) <= tolerance
+      && option.payouts[side] >= solved.walkAway[side]));
 }
 
-// The replies a founder is willing to play: those within its tolerance of the best.
-export function founderChoices(game, ranked) {
-  const { tolerance } = FOUNDER_LEVELS[game.founder];
-  return ranked.filter((item) => lossOf(item, ranked[0]) <= tolerance * 1e6);
-}
-
-export function founderMove(game, ranked, random = Math.random) {
-  const choices = founderChoices(game, ranked);
+export function chooseEngineMove(game, ranked, solved, tolerance, random = Math.random) {
   // With no tolerance, ties always go to the first move in the engine's fixed order.
-  const isExact = FOUNDER_LEVELS[game.founder].tolerance === 0;
-  const pick = isExact ? 0 : Math.floor(random() * choices.length);
-  return makeMove(game, choices[pick], ranked[0]);
+  if (tolerance === 0) return ranked[0].move;
+  const choices = engineChoices(game, ranked, solved, tolerance);
+  return choices[Math.floor(random() * choices.length)].move;
 }
 
 // The best play for both sides from the base deal.
-export function bestLine(totalMoves, scores) {
-  let game = newGame(totalMoves, "stubborn");
-  while (!isOver(game, scores)) {
-    const ranked = rankedMoves(game, scores);
-    game = makeMove(game, ranked[0], ranked[0]);
+export function bestLine(solved, turnCap) {
+  let game = newGame("both", null);
+  while (!isOver(game)) {
+    const ranked = solved.rank(game.state);
+    game = makeMove(game, ranked[0].move, ranked, solved, turnCap);
   }
-  return { history: game.history, score: scoreOf(game.state, scores) };
+  return { history: game.history, outcome: game.outcome };
 }
 
-export function summarize(game, scores, line = bestLine(game.totalMoves, scores)) {
-  const yours = game.history.filter((entry) => entry.before.investorTurn);
-  const founders = game.history.filter((entry) => !entry.before.investorTurn);
-  const worst = yours.reduce((a, b) => (b.loss > a.loss ? b : a));
-  return {
-    terms: game.state.terms,
-    signed: game.state.signed,
-    score: scoreOf(game.state, scores),
-    biggestMistake: worst.loss > 0 ? { ...worst, number: game.history.indexOf(worst) + 1 } : null,
-    bestLine: line,
-    founderGaveUp: founders.reduce((sum, entry) => sum + entry.loss, 0),
-  };
+export function summarize(game, line) {
+  const summary = { outcome: game.outcome, bestLine: line, biggestMistake: {}, moveLosses: {}, gaveUp: {} };
+  for (const side of SIDES) {
+    const own = game.history.filter((entry) => sideOf(entry.before) === side);
+    const worst = own.reduce((a, b) => (a && a.loss >= b.loss ? a : b), null);
+    summary.biggestMistake[side] = worst?.loss > 0
+      ? { ...worst, turn: game.history.indexOf(worst) + 1 } : null;
+    summary.moveLosses[side] = own.reduce((sum, entry) => sum + entry.loss, 0);
+    // Compared with both sides playing their best. Below zero means it did better.
+    summary.gaveUp[side] = line.outcome.payouts[side] - game.outcome.payouts[side];
+  }
+  return summary;
 }
+
+export { ACCEPT, WALK, otherSide, sideOf };

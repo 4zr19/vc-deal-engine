@@ -1,6 +1,7 @@
 // Words and controls shared by the Analysis and Practice tabs. The bar and deal terms are in board_view.js.
 
 import { ACCEPT, BASE_TERMS } from "./engine.js";
+import { WALK } from "./full_game.js";
 
 export const TERM_NAMES = ["Pre-money", "Preference", "Participation"];
 const PARTICIPATION_NAMES = {
@@ -17,6 +18,7 @@ export function valueName(position, value) {
 
 export function moveName(move) {
   if (move === ACCEPT) return "Accept deal";
+  if (move === WALK) return "Walk away";
   return `${TERM_NAMES[move[0]]} ${valueName(...move)}`;
 }
 
