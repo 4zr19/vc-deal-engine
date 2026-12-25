@@ -36,6 +36,13 @@ export function situationStory({ hidden, situation }, config) {
     : config.founder_situations[situation].story;
 }
 
+// Says what is chosen under "More options", so nothing is hidden while it is closed.
+export function optionsTitle({ role, odds, level }, config) {
+  const chosen = [`${labelOf(ODDS, odds)} odds`];
+  if (role !== "both") chosen.push(`${config.engine_levels[level].name} ${SIDE_NAMES[otherSide(role)]}`);
+  return `More options: ${chosen.join(", ")}`;
+}
+
 export function setupNote({ role, odds, level, situation, hidden }, config) {
   const notes = [];
   if (role === "both") {

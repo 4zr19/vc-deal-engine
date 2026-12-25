@@ -106,10 +106,20 @@ python -m http.server 8000 --directory docs
 
 | What | Source |
 |---|---|
-| Shares of returns in the normal scenario | [Correlation Ventures: 27,878 US financings, 2009–2018](https://sethlevine.com/archives/2019/09/the-markets-are-great-but-venture-outcomes-havent-changed-much.html), published by Seth Levine |
+| Shares of returns in the normal scenario | [Correlation Ventures](https://sethlevine.com/archives/2019/09/the-markets-are-great-but-venture-outcomes-havent-changed-much.html): 27,878 US financings in companies that exited or shut down in 2009–2018. This is the last chart in Seth Levine's article |
 | Money-losing deals lose 81% on average and 100% at the median | [AngelList](https://www.angellist.com/blog/failed-startup-investment-return) |
 | Power law for the largest wins (alpha of about 2.3) | [AngelList](https://www.angellist.com/blog/what-angellist-data-says-about-power-law-returns-in-venture-capital) |
 | Range used for the largest possible return (50x to 1,000x) | [Farina et al.](https://arxiv.org/html/2303.11013) |
+
+**From returns to sale prices**
+
+The Correlation Ventures chart gives investor returns, not company sale prices. The simulator works backward from the base deal, where $2M buys 20%:
+
+- **Wins:** a 5x return means the investor got $10M. That is 20% of the sale, so the company sold for $50M.
+- **1x returns:** any sale from $2M to $10M pays exactly 1x, because the investor takes the $2M back.
+- **Losses:** these are sales under $2M. We treat 62% of them as worth nothing, which gives AngelList's average loss of 81%.
+
+The real deals had many sizes and terms, so these are sale prices that fit the returns, not real ones. The article's text says less than 4% of financings returned 10x or more, but its chart adds up to 5%. We use the chart.
 
 **Our own assumptions**
 

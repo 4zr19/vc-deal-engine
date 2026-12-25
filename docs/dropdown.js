@@ -14,6 +14,16 @@ export function closeMenu() {
 }
 
 document.addEventListener("click", (event) => {
+  // A best-move row with ties opens its term's menu.
+  const opener = event.target.closest("[data-opens-term]");
+  if (opener) {
+    const target = opener.closest('[role="tabpanel"]')
+      .querySelector(`[data-key="term-${opener.dataset.opensTerm}"]`);
+    closeMenu();
+    setOpen(target, true);
+    target.nextElementSibling.querySelector("button:enabled").focus();
+    return;
+  }
   const toggle = event.target.closest(".term-toggle");
   const wasOpen = toggle?.getAttribute("aria-expanded") === "true";
   if (event.target.closest(".term-menu")) return;

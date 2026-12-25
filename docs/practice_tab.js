@@ -93,6 +93,7 @@ function drawSetup() {
   if (settings.role !== "both") {
     byId("level-title").textContent = `How stubborn the ${SIDE_NAMES[otherSide(settings.role)]} is`;
   }
+  byId("options-title").textContent = words.optionsTitle(chosen, config);
   byId("note").textContent = words.setupNote(chosen, config);
 }
 
@@ -211,7 +212,7 @@ function drawGame() {
   byId("hints-note").textContent = words.hintNote(game, config);
   if (showHints) {
     const notes = { [ACCEPT]: "Signs the deal now", [WALK]: "Ends with no deal" };
-    const hints = ranked.map((item) => ({ ...item, score: item.payouts[side], note: notes[item.move] }));
+    const hints = ranked.slice(0, 3).map((item) => ({ ...item, score: item.payouts[side], note: notes[item.move] }));
     drawBestMoves(byId("hints"), hints, solved.base[side], playMove);
   } else {
     byId("hints").replaceChildren(element("li", "empty", "Hints return on your next move."));
@@ -259,5 +260,6 @@ export function startPractice(loadedTable, loadedConfig, showInAnalysis) {
   });
   byId("open").addEventListener("click", () => openInAnalysis(game.state.terms, settings.odds));
   byId("start").disabled = false;
+  byId("loading").hidden = true;
   render();
 }

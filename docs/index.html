@@ -23,6 +23,7 @@
 
   <main>
     <div id="analysis-panel" class="waiting" role="tabpanel" aria-labelledby="analysis-tab">
+    <p class="key-finding">Preferences matter most in small exits. Price matters most in big ones. <a href="#payoff">See the chart</a></p>
     <div class="play">
       <section class="evaluation" id="evaluation" aria-label="Score of the current deal">
         <p class="score"><output id="eval-number">…</output> <button type="button" class="explained" data-explain="base-deal">vs base deal</button></p>
@@ -85,23 +86,29 @@
               <legend>Play as</legend>
               <div class="choices" id="practice-role"></div>
             </fieldset>
-            <fieldset>
-              <legend>Exit odds</legend>
-              <div class="choices" id="practice-odds"></div>
-            </fieldset>
             <fieldset class="situation">
               <legend id="practice-situation-title">Founder’s situation</legend>
               <div class="choices" id="practice-situation"></div>
               <p id="practice-story" aria-live="polite"></p>
-              <label class="switch" id="practice-hide-limit-label" hidden><input type="checkbox" id="practice-hide-limit"> Hide the founder’s situation from me</label>
-            </fieldset>
-            <fieldset id="practice-level-group">
-              <legend id="practice-level-title"></legend>
-              <div class="choices" id="practice-level"></div>
             </fieldset>
           </div>
-          <p class="hint" id="practice-note" aria-live="polite">Loading deal scores…</p>
+          <p class="hint" id="practice-loading" role="status">Loading deal scores…</p>
           <div class="buttons"><button type="button" class="primary" id="practice-start" disabled>Start game</button></div>
+          <details>
+            <summary id="practice-options-title">More options</summary>
+            <div class="controls">
+              <fieldset>
+                <legend>Exit odds</legend>
+                <div class="choices" id="practice-odds"></div>
+              </fieldset>
+              <fieldset id="practice-level-group">
+                <legend id="practice-level-title"></legend>
+                <div class="choices" id="practice-level"></div>
+              </fieldset>
+            </div>
+            <label class="switch" id="practice-hide-limit-label" hidden><input type="checkbox" id="practice-hide-limit"> Hide the founder’s situation from me</label>
+            <p class="hint" id="practice-note" aria-live="polite"></p>
+          </details>
         </section>
 
         <div id="practice-game" hidden>
@@ -241,7 +248,11 @@
         </div>
         <div>
           <dt>Data</dt>
-          <dd>The normal scenario uses <a href="https://sethlevine.com/archives/2019/09/the-markets-are-great-but-venture-outcomes-havent-changed-much.html">Correlation Ventures data on 27,878 US financings, 2009–2018</a>. The pessimistic and optimistic scenarios are our own assumptions.</dd>
+          <dd>The normal scenario uses <a href="https://sethlevine.com/archives/2019/09/the-markets-are-great-but-venture-outcomes-havent-changed-much.html">Correlation Ventures data on 27,878 US financings</a> in companies that exited or shut down in 2009–2018. The pessimistic and optimistic scenarios are our own assumptions.</dd>
+        </div>
+        <div>
+          <dt>From returns to sale prices</dt>
+          <dd>The source gives investor returns, not sale prices. We work backward from the base deal: a 5x return on $2M is $10M, which is 20% of a $50M sale. Real deals had other terms, so these prices are estimates.</dd>
         </div>
       </dl>
     </section>

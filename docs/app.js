@@ -4,6 +4,7 @@
 import { ACCEPT, BASE_TERMS, legalMoves, play, qualityLabel, rankMoves, scenarioScores, start } from "./engine.js";
 import { startPractice } from "./practice_tab.js";
 import { drawBestMoves, drawDeal, drawHistory, drawScore, drawTerms } from "./board_view.js";
+import { bestByTerm } from "./best_moves.js";
 import { drawChoiceGroup, keepFocus, sideName } from "./ui.js";
 
 const CHOICES = {
@@ -79,7 +80,10 @@ function draw() {
     bestMoves,
     lastMove: history.at(-1)?.move, view: settings.view, onMove: makeMove,
   });
-  drawBestMoves(byId("moves"), ranked, scores[BASE_TERMS.join("|")], makeMove);
+  const rows = bestByTerm(ranked, state.terms).map(({ moves, ...line }) => (moves.length === 1
+    ? { ...line, move: moves[0] }
+    : { ...line, move: moves[0], reply: null, note: `${moves.length} choices tie. Pick one.`, opensTerm: moves[0][0] }));
+  drawBestMoves(byId("moves"), rows, scores[BASE_TERMS.join("|")], makeMove);
   drawHistory(byId("history"), history, "None yet. Open a term to change it, or pick a best move.");
 
   const turns = settings.depth === "1" ? "this turn" : `${settings.depth} turns of best play`;
@@ -87,8 +91,7 @@ function draw() {
     ? "What next?" : `Best moves for the ${sideName(state.investorTurn).toLowerCase()}`;
   byId("moves-hint").textContent = state.signed
     ? "The deal is signed. Undo to explore another line, or reset to start again."
-    : `Expected after ${turns}, compared with the base deal.`
-      + (bestMoves.length > 3 ? ` ${bestMoves.length} moves tie for best.` : "");
+    : `The best option for each term. Scores are after ${turns}, compared with the base deal.`;
   byId("analysis-panel").classList.remove("waiting");
   byId("analysis-panel").classList.toggle("signed", state.signed);
 
@@ -160,5 +163,5 @@ try {
   byId("meaning").textContent = "Check your connection, then try again.";
   byId("analysis-panel").classList.add("failed");
   byId("retry").hidden = false;
-  byId("practice-note").textContent = message;
+  byId("practice-loading").textContent = message;
 }

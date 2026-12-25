@@ -139,20 +139,22 @@ export function drawTerms(container, state, { legal, bestMoves, lastMove, view, 
   }));
 }
 
-// The top 3 moves as rows, with lined-up scores, labels and expected replies.
+// Moves as rows, best first, with lined-up scores, labels and expected replies.
 // Scores are shown compared with baseScore. note replaces the reply when there isn't one.
-export function drawBestMoves(container, ranked, baseScore, onMove) {
-  container.replaceChildren(...ranked.slice(0, 3).map(({ score, move, reply, note }) => {
+// A row with several tied moves opens that term's menu, so you can choose between them.
+export function drawBestMoves(container, rows, baseScore, onMove) {
+  container.replaceChildren(...rows.map(({ score, move, name = moveName(move), reply, note, opensTerm }) => {
     const button = element("button", "move");
     button.type = "button";
     button.dataset.key = `move-${move}`;
     button.append(
-      element("span", "move-name", moveName(move)),
+      element("span", "move-name", name),
       element("span", "move-score", dollars((score - baseScore) / 1e6)),
       element("span", "move-reply", reply ? `Then expect ${moveName(reply)}` : note ?? "No reply searched"),
-      qualityMark(qualityLabel(score, ranked[0].score)),
+      qualityMark(qualityLabel(score, rows[0].score)),
     );
-    button.addEventListener("click", () => onMove(move));
+    if (opensTerm === undefined) button.addEventListener("click", () => onMove(move));
+    else button.dataset.opensTerm = opensTerm; // see dropdown.js
     const item = element("li");
     item.append(button);
     return item;
